@@ -1,14 +1,16 @@
-Third-party sources fetched and built locally (not committed):
+Third-party sources fetched and built locally (not committed). `tools/deps.sh` sets up the first
+two inside the repository; nothing in the build points outside it.
 
-- SDL3 (zlib licence), 3.4.18 or later: the official source release from
-  github.com/libsdl-org/SDL, unpacked here as SDL3-<version>/ and installed into sdl3/ as a
-  static library with its headers:
+- SDL3 (zlib licence) 3.4.18: the official source release from github.com/libsdl-org/SDL
+  (SDL3-3.4.18.tar.gz, sha256 9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3),
+  unpacked here as SDL3-3.4.18/ and installed into sdl3/ as a static library with its headers:
 
       cmake -S SDL3-3.4.18 -B SDL3-build -DSDL_SHARED=OFF -DSDL_STATIC=ON \
             -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/sdl3"
       cmake --build SDL3-build -j8 && cmake --install SDL3-build
 
   (or point the Makefile at another copy: `make SDL3=/path/to/sdl3`).
+- `.venv` (at the repository root): Python with Capstone 5.0.9 and Unicorn 2.1.4.
 
 For the player download (tools/release/linux.sh), also (the same pieces as 1NSANE: Recompiled's and TD6's, plus innoextract):
 

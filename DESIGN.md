@@ -311,8 +311,13 @@ With the merged controllers (2026-10-31): fncheck and lockstep unchanged; two pa
 6300 frames on the RTX 4070: no validation messages. On the T7 the validation messages go to the game's stdout, not its log.
 
 ## T7
-tools/dev/translator_check.sh runs fncheck and lockstep. On the T7 third_party/sdl3 and .venv are links to
-hardtruck2-native's, and the game is at the usual path.
+tools/dev/translator_check.sh runs fncheck and lockstep. The game is at the usual path on the T7.
+Self-contained since 2026-11-23 (Recomp Advisor's farm check): third_party/sdl3 and .venv used to be links
+into hardtruck2-native, 1nsane-native and lander-web, which the T7 and the studio PC didn't all have.
+tools/deps.sh now builds SDL3 3.4.18 from its source release (sha256-checked) into third_party/sdl3 and sets
+up .venv (Capstone, Unicorn), and the Makefile stops with a pointer to it when SDL3 is missing. Neither
+folder is synced to workers (both gitignored), so a new worker runs tools/deps.sh once; with VENV_FROM=<a
+venv already there> and the SDL3 tarball copied over it needs no download.
 
 ## Test recipe
     SIZE=1024x768 bash tools/dev/shot.sh work/s 5700 300 "100:ESC,300:ESC,500:ESC,700:ESC,1000:UP,1040:UP,1080:UP,1200:ENTER,1500:ENTER,1800:ENTER,2100:ENTER,2400:ENTER,2700:ENTER,3100:UP*2600"

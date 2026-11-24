@@ -45,10 +45,10 @@ FFmpeg's development libraries (libavformat, libavcodec, libswscale, libswresamp
 1. Install Off-Road: Redneck Racing. The build is made for the ZOOM Platform release (`OffRoad.exe`, 1,798,144 bytes,
    sha256 `15545ebd43a9b1cad09a7047a52c66005f4b5a52f7d8cdf3c2ce5166dc510a64`). Other releases may need changes in
    `builds/`.
-2. Build SDL3 3.4 as a static library into `third_party/sdl3` (the commands are in `third_party/README.md`).
+2. Run `tools/deps.sh`. It builds SDL3 3.4.18 as a static library into `third_party/sdl3` (from the official
+   source release, checked against its sha256) and sets up `.venv` with Capstone and Unicorn.
 3. Translate and build, pointing at the folder with `OffRoad.exe`:
 
-       python3 -m venv .venv && .venv/bin/pip install capstone==5.0.9
        make GAME=/path/to/the/game
 
    The first build translates the whole program (a few minutes); later builds only recompile what changed.

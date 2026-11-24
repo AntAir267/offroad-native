@@ -8,7 +8,13 @@ BUILD_CFG ?= builds/orr_zoom.py
 JOBS ?= 8
 MAKEFLAGS += -j$(JOBS)
 CC = gcc
+# SDL3 and the .venv are set up inside the repository by tools/deps.sh.
 SDL3 ?= third_party/sdl3
+ifeq ($(wildcard $(SDL3)/lib/libSDL3.a),)
+  ifeq ($(filter clean,$(MAKECMDGOALS)),)
+    $(error No SDL3 in $(SDL3): run tools/deps.sh (or make SDL3=/path/to/sdl3))
+  endif
+endif
 FFMPEG_CFLAGS := $(shell pkg-config --cflags libavformat libavcodec libswscale libswresample libavutil 2>/dev/null)
 FFMPEG_LIBS := $(shell pkg-config --libs libavformat libavcodec libswscale libswresample libavutil 2>/dev/null)
 # AntiStatic, the shared recompilation toolkit (third_party/antistatic, pinned at a release tag):
