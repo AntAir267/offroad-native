@@ -78,6 +78,9 @@ static const char *maps_dir(void)
             snprintf(dir, sizeof dir, "%s", e);
         else
             snprintf(dir, sizeof dir, "%s/.local/share/offroad-native/lightmaps", getenv("HOME") ? getenv("HOME") : ".");
+        extern int european_look(void);
+        if (european_look())            /* its scenery is other: maps of its own, if any */
+            strncat(dir, "_european", sizeof dir - strlen(dir) - 1);
     }
     return dir;
 }

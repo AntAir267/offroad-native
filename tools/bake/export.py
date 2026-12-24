@@ -11,12 +11,12 @@ import io, json, os, re, struct, sys, zlib
 import numpy as np
 from PIL import Image
 
-T = os.path.expanduser('~/DevWork/Car Models/Off-Road Redneck Racing/models/tracks')
+T = os.path.expanduser(os.environ.get('ORR_TRACKS', 'work/lighting/redneck/rip/models/tracks'))   # (lighting.py sets it)
 S, CELL = 0.01, 512.0
 MASK = 128
 # Scenery that is really ground: banks, cliffs, canyon walls and slopes, ravines, mounds. The headlights' rays leave it out as
 # they leave out the terrain: its coarse facets, lit from a car's low lamps, shadowed each other in hard black blocks on the
-# walls at night (Ant, 2026-11-18). It still blocks the sun in the bake (OUT.geo).
+# walls at night (2026-11-18). It still blocks the sun in the bake (OUT.geo).
 GROUNDLIKE = re.compile(r'bank|bnk|cliff|ravine|mound|^canyon_(\d|top|middle)|^canyonslope', re.I)
 
 

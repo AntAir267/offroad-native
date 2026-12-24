@@ -1,10 +1,17 @@
-"""Per-build knowledge for Off-Road: Redneck Racing (Rage / Interplay, 2001), the ZOOM Platform
-release: OffRoad.exe 1,798,144 bytes (the same file as OffRoadBump.exe), linked 2001-04-10.
+"""Per-build knowledge for Off-Road: Redneck Racing (Rage / Interplay, 2001), as the ZOOM Platform
+and Steam releases have it: OffRoadBump.exe, 1,798,144 bytes, linked 2001-04-10, the same file in both
+[verified 2026-12-24: sha256]. Setup.exe copies one of OffRoadNormal/Bump/Matrox.exe over OffRoad.exe:
+ZOOM's OffRoad.exe is the Bump one, Steam's (build 19567505) the Normal one, so the port never reads
+OffRoad.exe.
 
 Addresses only: no code or data from the game lives in this repository.
 """
 NAME = 'orr-zoom-bump'
-SHA256 = '15545ebd43a9b1cad09a7047a52c66005f4b5a52f7d8cdf3c2ce5166dc510a64'
+MODULES = [dict(file='OffRoadBump.exe',
+                sha256='15545ebd43a9b1cad09a7047a52c66005f4b5a52f7d8cdf3c2ce5166dc510a64')]
+
+# The C runtime's own _except_handler3, linked into the program: 9 exception tables.
+SEH_HANDLERS = [0x5711bc]
 
 # Functions reached only in ways discovery cannot see (found at run time, added here).
 EXTRA_ENTRIES = [
@@ -22,7 +29,7 @@ JUMP_TABLES = {
     # [verified: disassembly, 2026-10-30]
     0x4e16f2: (0x4e1877, 4),    # cmp [ebp-0x34], 3
     # CRT memcpy (0x5716d0) and its second copy (0x576e50): byte tails with negative indexes,
-    # read from their true starts (sub ecx, 4 / jb: -4..-1; neg ecx: -7..0), as in td6-native
+    # read from their true starts (sub ecx, 4 / jb: -4..-1; neg ecx: -7..0), as in our Test Drive 6 port
     0x571724: (0x571818, 4),
     0x571892: (0x571944, 8),
     0x576ea4: (0x576f98, 4),
@@ -36,7 +43,7 @@ NONLOCAL_JUMPS = []
 NORETURN_IMPORTS = ['ExitProcess', 'ExitThread', 'TerminateProcess']
 
 TABLES = []
-# Functions the runtime may hook (see 1nsane-native / td6-native): hook_<name>, run at entry.
+# Functions the runtime may hook (see our 1NSANE port / our Test Drive 6 port): hook_<name>, run at entry.
 HOOKS = {
     # a camera's viewport set (ECX the camera, first argument 14 floats: focal x, y at +0, +4, width
     # at +0x24): widescreen.c widens the race's

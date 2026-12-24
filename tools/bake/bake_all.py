@@ -6,10 +6,10 @@ which evaluated each look's .key file.
     bake_all.py [--threads N] [SLUG ...]"""
 import glob, json, math, os, re, subprocess, sys
 
-T = os.path.expanduser('~/DevWork/Car Models/Off-Road Redneck Racing/models/tracks')
+T = os.path.expanduser(os.environ.get('ORR_TRACKS', 'work/lighting/redneck/rip/models/tracks'))   # (lighting.py sets it)
 OUT = os.path.expanduser(os.environ.get('ORR_LIGHTMAPS', '~/.local/share/offroad-native/lightmaps'))
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORK = 'work/bake'
+WORK = os.environ.get('ORR_BAKE_WORK', 'work/bake')
 TINT = (1.0, 0.92, 0.82)        # what the ground bounces, warm [guess: dirt; the amount is measured, only this tint is chosen]
 
 
@@ -22,7 +22,7 @@ def main(args):
     os.makedirs(WORK, exist_ok=True)
     subprocess.check_call(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', f'{WORK}/bake', f'{HERE}/bake.c', '-lz', '-lm', '-lpthread'])
     index = {}
-    p = f'{OUT}/index.txt'
+    p = f"{OUT}/{os.environ.get('ORR_BAKE_INDEX', 'index.txt')}"
     if os.path.exists(p):
         for l in open(p):
             index[tuple(l.split()[:3])] = l

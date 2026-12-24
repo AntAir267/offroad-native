@@ -24,13 +24,15 @@
 #include "widescreen.h"
 #include "funcs.h"
 
+int european_found(void);              /* european.c */
+
 #define G_NEW 0x56cd7au                  /* operator new */
 #define BUTTON_MORE 0x15eu
 #define PAGE 0x15fu
 #define PAGE_BACK 0x159u
 #define ROW_FIRST 0x161u               /* up to 0x168 */
 /* more ids than the game has room for: table_new_hook makes its table larger; 0x190 itself is its count */
-#define ROW_MORE 0x191u
+#define ROW_MORE 0x1b0u
 #define AUDIO_PAGE 0x1a0u
 #define AUDIO_MORE 0x1a1u
 #define AUDIO_BACK 0x1a2u
@@ -62,6 +64,7 @@ static Row rows[] = {
     {"frame_rate", "display", "Frame Rate", "Frames Between The Game's 60 Ticks A Second", 4, {"60", "120", "144", "Screen"}, {"60", "120", "144", "display"}, 0, 0, 0, 0},
     {"camera_stick", "on", "Right Stick Camera", "The Right Stick Swings The Camera Round The Car", 2, {"Off", "On"}, {"off", "on"}, 0, 0, 0, 0},
     {"streamer_mode", "off", "Streamer Mode", "Hides The Confederate Flag Paint Jobs - From The Next Load", 2, {"Off", "On"}, {"off", "on"}, 0, 0, 0, 0},
+    {"look", "redneck", "Look", "The European Game's Signs, Paint Jobs And Drivers - From The Next Start", 2, {"Redneck", "European"}, {"redneck", "european"}, 0, 0, 0, 0},
     {"baked_lighting", "on", "Ray-Traced Lighting", "Real Shadows And Shade", 2, {"Original", "Baked"}, {"off", "on"}, 0, 0, 0, 2},
     {"night", "original", "Night", "How Dark Night Races Are - With Ray-Traced Lighting", 3, {"Original", "Dark", "Darkest"}, {"original", "dark", "darkest"}, 0, 0, 0, 2},
     {"car_lights", "on", "Car Lights", "Headlights And Taillights Light The Road At Night", 2, {"Off", "On"}, {"off", "on"}, 0, 0, 0, 2},
@@ -88,7 +91,7 @@ static float fl_y(int i)
             place += k < i;
             total++;
         }
-    return 90.0f + (total > 10 ? 26.0f : total > 9 ? 29.0f : total > 8 ? 32.0f : total > 7 ? 36.0f : 40.0f) * (float)place;
+    return (total > 11 ? 76.0f : 90.0f) + (total > 11 ? 24.0f : total > 10 ? 26.0f : total > 9 ? 29.0f : total > 8 ? 32.0f : total > 7 ? 36.0f : 40.0f) * (float)place;
 }
 static uint32_t fu(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 
@@ -156,7 +159,7 @@ METHOD(button_handler, 0)
                    R32(0x57c1e4), R32(0x57c1e8), 0u);
         c->ecx = e;
         c->edx = d;
-        /* (what Escape and B press on the screen is the button named last to this: only a Back, or they loop, Ant) */
+        /* (what Escape and B press on the screen is the button named last to this: only a Back, or they loop) */
         if (!more)
             fast(c, 0x45ce10, id, 0);
         break;
@@ -312,6 +315,8 @@ static int video_rows_hook(CPU *c)
     help_back_light = gstrdup("Return To More Options");
     for (int i = 0; i < NROWS; i++) {
         Row *r = &rows[i];
+        if (!strcmp(r->key, "look") && !european_found())      /* (only with the European game there: no page has it) */
+            r->audio = -1;
         /* (anti-aliasing: only what this machine can run) */
         if (!strcmp(r->key, "antialiasing"))
             for (int k = 0; k < r->n; k++) {

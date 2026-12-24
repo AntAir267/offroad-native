@@ -3,28 +3,26 @@
 A native Linux port of Off-Road: Redneck Racing (Rage / Interplay, 2001), by static recompilation of
 the original OffRoad.exe: the game's own x86 code is translated into C and built against a stand-in
 for Windows, DirectX 7, Miles and Bink on SDL3 + Vulkan. Same method as Hard Truck 2 native and
-td6-native. Bring your own game: the repository holds only our tools and runtime, never the game's
+our Test Drive 6 port. Bring your own game: the repository holds only our tools and runtime, never the game's
 code, data or the generated C.
 
 ## Decisions
 
-### 1. Goal (Ant, 2026-10-30)
+### 1. Goal (the maintainer, 2026-10-30)
 "Off-Road Redneck racing, recomp/vulkan, same standards as other projects." See GAME-GOALS.md:
 faithful by default, options in the game's own menu, overhead removed, enhancements later.
 
-### 2. Translation and runtime: fork of hardtruck2-native (2026-10-30)
+### 2. Translation and runtime: fork of our Hard Truck 2 port (2026-10-30)
 OffRoad.exe is the same kind of program (32-bit MSVC, static CRT, DirectDraw/D3D7). tools/ is the
 translator unchanged; runtime/ is HT2's minus storage, DirectShow, Video for Windows and its native
-function rewrites, plus etm-native's dsound.c and mss32.c (voices) and td6-native's bink.c.
+function rewrites, plus our Enter the Matrix port's dsound.c and mss32.c (voices) and our Test Drive 6 port's bink.c.
 
 ### 3. The game and its files
-- ~/Games/Off-Road - Redneck Racing (ZOOM Platform release, read only; linked as
   ~/.local/share/offroad-native/game). Writes go to the user folder.
 - OffRoad.exe: 1,798,144 bytes, sha256 15545ebd..., linked 2001-04-10, same file as OffRoadBump.exe
   (bump mapping on); OffRoadNormal.exe and OffRoadMatrox.exe are other builds of the same code, not
   used. Base 0x400000, entry 0x56ed2d. The CD check (0x505e60) ignores the label in this release
   [verified: decompile]. The folder's DDraw.dll, D3DImm.dll, d3d8.dll are ZOOM's wrappers: not used.
-- Existing decompile: ~/DevWork/offroad-rip/work/ghidra/decomp (one file per function, index.tsv).
 - Setup.exe writes HKLM\Software\Rage\Offroad\Options; with no ResolutionX the game runs Setup.exe
   and quits (0x4c7650), so advapi32.c settings_defaults gives it 1024x768x32, Textures32.
 - Data: Main.mng, Levels.mng (zlib archives, read by the game itself), Audio\Samples, Movies\OffRoadIntro.
@@ -38,7 +36,7 @@ function rewrites, plus etm-native's dsound.c and mss32.c (voices) and td6-nativ
   it crashed at 0x47e320 [verified: run 2026-10-30]. Network play itself is not done.
 
 ### 5. Checks done
-- Ghidra cross-check of discovery against offroad-rip's decompile: 29 of its functions missing; 23
+- Ghidra cross-check of discovery against our earlier decompile: 29 of its functions missing; 23
   added to builds/orr_zoom.py EXTRA_ENTRIES (the other 6 are fragments jumped into in the CRT's
   floating-point code or an import thunk) [verified: disassembly, 2026-10-30].
 - 2026-10-30, --test on the GPU off-screen (tools/dev/shot.sh): intro movies, main menu, Time Trial
@@ -62,7 +60,6 @@ Flat drawings have one rhw for all vertices (HUD and menus 1, the sky's backdrop
 the width fills the screen (backdrop, the pause tint), and one in the outer thirds goes to that edge.
 Dropped: a wide game mode (ResolutionX 1366). Its HUD and menus scale by width / 640 and height / 480 and
 the gauge by width on both axes, off the bottom of the screen.
-Verified at 1920x1080 on the 890M: race, HUD, pause menu, menus and movies. Split screen checked with two pads (7b).
 0x413830 reads the camera's width / 640 for its size (a world effect [guess: sprites]): may be 1/3 wider.
 GAME OPTIONS > VIDEO has a Widescreen row (menu.c, see its head comment): a real row made by the game's own
 functions, so it has the arrows, sounds, help line and controller support. Brightness moved up 14 to fit
@@ -75,22 +72,21 @@ otherwise stays in the side space, where nothing draws.
 padgame.c, see its head comment. The joystick is laid out as Windows does an Xbox pad (X, Y left stick, Z
 triggers). First start writes the user folder's Configs\p1controll.cfg: controller active; RT
 accelerate, LT brake, A handbrake, X rear view, Y camera, RB/LB gears, B nitro, force feedback on. This
-replaces Ant's old RB/LB on accelerate and brake. Flag bytes: the second is Force Feedback [verified: screen].
+replaces the maintainer's old RB/LB on accelerate and brake. Flag bytes: the second is Force Feedback [verified: screen].
 Front end: A select, B back, left stick and D-pad move, Start is Escape. Race: Start opens and closes
 the menu; B is nitro there, not back. Movies: A, B or Start skip.
 Prompts and icons: while the controller is the device used last, text_hook (every line of text, 0x4b5540)
 puts real button icons in: the bindings on the controller screen, and Continue, Done, Accept, Race, Back. They are
 characters of the game's own fonts (Impact_italic_med and _small, all languages), in <font>_512.tga images the
 first start writes to the user folder from Main.mng: padgame.c's head comment has how. The art is
-drawn for this project (tools/make_pad_icons.py, runtime/pad_icons.h), as lr2-native's: no real Xbox art is
+drawn for this project (tools/make_pad_icons.py, runtime/pad_icons.h), as our LEGO Racers 2 port's: no real Xbox art is
 in the game. A screen keeps what it opened with, and only the next screen follows a change of device.
 "Waiting For Input - Escape To Cancel" stays: Escape is what cancels there.
 Verified with the scripted pad, off-screen. A real pad and rumble are not tested.
 
-### 7b. Every controller works (2026-10-31, Ant's rule, GAME-GOALS.md)
-The fork from hardtruck2-native had one joystick per controller, and the game binds player 1 to one and lists
+### 7b. Every controller works (2026-10-31, the maintainer's rule, GAME-GOALS.md)
+The fork from our Hard Truck 2 port had one joystick per controller, and the game binds player 1 to one and lists
 them once at start-up: only the first drove, and one plugged in later not at all. pad.c now has two joysticks
-that are always there, fed by the real controllers merged (as etm-native; the Win Max shows three devices for
 one controller). Joystick 0 is player 1's, joystick 1 player 2's: player 2's menus read only it, so in menus both
 get every controller. In a two-player race (0x460970, game+0x4ec == 2) the second connected is joystick 1's
 alone, until the front end loads again (0x43a5a0). The race's start re-binds the menus' controls
@@ -100,13 +96,12 @@ Verified, scripted: plugged in after start at frame 2900; second of two; keyboar
 in widescreen, each pad its own car, through a pause. On a handheld with several devices the "second connected"
 in a two-player race may be the same physical controller [guess: not tried].
 
-### 7c. Upgrades (2026-10-31, Ant chose all four: sharper picture, further, lighting, ray tracing and dust)
+### 7c. Upgrades (2026-10-31, the maintainer chose all four: sharper picture, further, lighting, ray tracing and dust)
 GAME OPTIONS > VIDEO > More Options (menu.c): widescreen, anti-aliasing, texture filtering, colour precision, far draw
 distance, ambient occlusion. Ids 0x159, 0x15e, 0x15f, 0x161..0x168 are free [verified: no immediate in the game's
 code]; 0x183..0x18e are another screen's, and a scan of only its table calls missed that (an earlier build's row at
-0x18f, and a page at 0x186.. overwrote them for a day; never shipped to Ant as more than the row).
+0x18f, and a page at 0x186.. overwrote them for a day; never shipped to the maintainer as more than the row).
 Defaults on: filtering, colour precision, AO, draw distance Far. Anti-aliasing stays off: GPU per frame at 2560x1600
-on the 890M, other builds running, so rough: base 2.4 ms, AO 3.8, filtering 2.6, colour 2.8, 4x 8.0, Extreme far
 2.2 with the game's thread 5.2 against 2.3, all together 14-18.
 Draw distance: game.c raises the far plane (0x5d0e78, x1.5 Far, x2.5 Extreme) where the cameras read it. Draws go from
 89 to about 118 a frame; speed and lap time equal at the frames compared. The one view compared was close up, so
@@ -118,54 +113,52 @@ T7, 2026-10-31: fncheck and lockstep unchanged (their runs leave the menu page a
 Volumetric dust (game.c puff_draw_hook, on by default, row in More Options): the puff classes share a draw, 0x53c260:
 world position +0x2c, half size +0x3c, +0x40, colour +0x48 [verified: disassembly]. The tailpipes' are 0x57abcc (0x491070,
 the car's Exhaust objects, grey 0xff4f4f4f, fade by darkening); the wheels' 0x57ad34 (0x4a42e0, a surface's colour, fade by
-alpha); 0x57acf4 (0x4bc5e0) stays a sprite. A first go took 0x57abcc for wheel dust and painted the exhaust tan (Ant:
+alpha); 0x57acf4 (0x4bc5e0) stays a sprite. A first go took 0x57abcc for wheel dust and painted the exhaust tan (the maintainer:
 "egregious"). The hook sends them to the inherited volumetric renderer in view space and skips the sprite. The camera's
 0x4f0cb0 matrix is view and projection together (column 3 the depth). Made up for it: a D3D state with identity world and view
 and a projection from the camera. Tailpipe: light grey 0x9a9a9a at 22 % of the alpha. Sizes are the game's. Density 3
 (vk.c sm_density). Puff grow must be 1: the renderer's size history is by serial, and the game reuses objects' addresses, so 0
-showed a new puff at the size of the one before, a full-screen haze for one frame: Ant's "smoke flickering" [verified: frames
+showed a new puff at the size of the one before, a full-screen haze for one frame: the maintainer's "smoke flickering" [verified: frames
 4008-4010, 40 such flashes in 900 frames, 0 after]. Puffs at the camera fade. Sun direction is a fixed guess, not the track's.
 Sun flicker: flat draws at any depth counted as "the HUD has started", so a flare could start AO and the smoke's end
 early, and could be pinned to a screen edge as it crossed a third. HUD now means rhw 1 and z under 0.02. Not looked at directly:
 no test scene had the sun in view.
 Stencil (vk.c): never implemented before, though the game uses it: it writes far depth through a stencil mask (a full-screen
 ZERO, ONE draw, depth ALWAYS, stencil EQUAL 1), then adds the sky's reflection. Without it the whole depth buffer was wiped and
-the sky landed on everything once water was in range: Ant's "sky takes depth priority in water" [verified: frame 4800]. The depth format
+the sky landed on everything once water was in range: the maintainer's "sky takes depth priority in water" [verified: frame 4800]. The depth format
 now has stencil; sampled depth uses a depth-only view; stencil is dynamic state.
-Far draw distance: everything is made from the raised far plane now (widescreen.c, game_far), depth mapping, culling and fog. A first go kept the mapping at the game's number and raised only the culling. That was wrong: the game clips every polygon at z 1 (renderer +0x400, 0x53fc20), so nothing past 260 m ever drew, and moving the fog alone made that look like a short draw distance (Ant). The clouds over the banks that made me keep the mapping were the missing stencil. Sky checked at Extreme on Campy Crystal Lake. The helicopter was not in view at Extreme in one Everglade frame though it was at Far: not looked into.
-Fog (Ant: "the further elements are still fogged"): the fade is the game's own, on the CPU, into each vertex: fog = ((1/rhw - cam+0x270) * cam+0x274 - d) * slope + height mist, with +0x274 = 1 / (far - near) [verified: 0x4f1350, readers 0x53fe80, 0x545500, 0x527e60; FogDensity d from the .key, 0x507020]. Raising only what culled left all the extra distance in full fog. widescreen.c now makes +0x274 from the raised far. Original, Far and Extreme compared at one frame: the far hillside goes from grey shapes to full colour.
+Far draw distance: everything is made from the raised far plane now (widescreen.c, game_far), depth mapping, culling and fog. A first go kept the mapping at the game's number and raised only the culling. That was wrong: the game clips every polygon at z 1 (renderer +0x400, 0x53fc20), so nothing past 260 m ever drew, and moving the fog alone made that look like a short draw distance (the maintainer). The clouds over the banks that made me keep the mapping were the missing stencil. Sky checked at Extreme on Campy Crystal Lake. The helicopter was not in view at Extreme in one Everglade frame though it was at Far: not looked into.
+Fog (the maintainer: "the further elements are still fogged"): the fade is the game's own, on the CPU, into each vertex: fog = ((1/rhw - cam+0x270) * cam+0x274 - d) * slope + height mist, with +0x274 = 1 / (far - near) [verified: 0x4f1350, readers 0x53fe80, 0x545500, 0x527e60; FogDensity d from the .key, 0x507020]. Raising only what culled left all the extra distance in full fog. widescreen.c now makes +0x274 from the raised far. Original, Far and Extreme compared at one frame: the far hillside goes from grey shapes to full colour.
 
-Frames and ticks (Ant: smoke and sun flicker, seen only in real play). The game steps at 60 ticks a second however fast it draws (0x4db240, timer 0x5d2758; +0x30 the whole ticks in a frame). Ant's real runs draw 157 frames a second (last-run.log). Real-time dumps at 150: the world changes every 2.5 frames, the car and puffs one frame after it, then nothing, so they shake against the world at 60 Hz [verified: differences of consecutive dumps]. Every earlier check was a --test run, one tick a frame, which cannot show this: check flicker with a real-time run (no --test, ORR_PACE). game.c frame_timer_hook now holds a frame until a tick is due; test runs are untouched; ORR_TICK_FRAMES=0 for the old way. It must not use the timer's own wait (second argument): that spins on Sleep(0) and counts from when it last finished, and any beat of ours on top spun longer every frame, game CPU 5 to 14 ms over a lap [verified: ORR_PROFILE, 54 % sched_yield]. Now 5 ms flat. Sun: the mechanism is not looked at with the sun in view; needs Ant's word.
+Frames and ticks (the maintainer: smoke and sun flicker, seen only in real play). The game steps at 60 ticks a second however fast it draws (0x4db240, timer 0x5d2758; +0x30 the whole ticks in a frame). the maintainer's real runs draw 157 frames a second (last-run.log). Real-time dumps at 150: the world changes every 2.5 frames, the car and puffs one frame after it, then nothing, so they shake against the world at 60 Hz [verified: differences of consecutive dumps]. Every earlier check was a --test run, one tick a frame, which cannot show this: check flicker with a real-time run (no --test, ORR_PACE). game.c frame_timer_hook now holds a frame until a tick is due; test runs are untouched; ORR_TICK_FRAMES=0 for the old way. It must not use the timer's own wait (second argument): that spins on Sleep(0) and counts from when it last finished, and any beat of ours on top spun longer every frame, game CPU 5 to 14 ms over a lap [verified: ORR_PROFILE, 54 % sched_yield]. Now 5 ms flat. Sun: the mechanism is not looked at with the sun in view; needs the maintainer's word.
 
-Smoke flicker, second cause (Ant, after the tick fix: sun fixed, smoke still bad). A wheel's puff is born whole and removed while it still has strength (0x419070: +0x70 under +0x78). Faint as a sprite; as a volume at speed, the car leaves each behind in a few frames and lumps came and went about 15 times a second [verified: ORR_SMOKE_DEBUG=1 real-time dumps, consecutive frames]. game.c now grows it into its strength over 10 ticks (age from size) and fades it out before removal, tailpipe puffs too. ORR_SMOKE_DEBUG=1 draws them far more solid than they are.
+Smoke flicker, second cause (the maintainer, after the tick fix: sun fixed, smoke still bad). A wheel's puff is born whole and removed while it still has strength (0x419070: +0x70 under +0x78). Faint as a sprite; as a volume at speed, the car leaves each behind in a few frames and lumps came and went about 15 times a second [verified: ORR_SMOKE_DEBUG=1 real-time dumps, consecutive frames]. game.c now grows it into its strength over 10 ticks (age from size) and fades it out before removal, tailpipe puffs too. ORR_SMOKE_DEBUG=1 draws them far more solid than they are.
 
-Water slowdown (Ant): not reproduced on this machine's 890M at 2560x1440, real time, off-screen with the render thread: through a lap with puddles, no frame over 22 ms, and those are not at the puddles. Ant's runs had the GPU flat out at 157 frames a second, which frames and ticks above takes to 60 [guess: that is the cause]. Puffs: up to 287 taken, nearly all tailpipes and far-off AI cars (dist 24000!): they could be culled if the volume cost shows. White spray (0x4a42e0, +0x474 == 1, colour 0xe6e6f0) stays the game's sprite. The puddle splash itself is another class (0x4a1a40). Needs Ant's retest.
 
-Audio (Ant: music far louder than the car). Not a stack problem: one bug. The game writes volume * master / 127 into every 3D sample [verified: disassembly 0x423d58, 0x424000], 2D samples and streams rely on the driver's master, and mss32.c applied master to all, so effects got master twice (0.55 x 0.55; at the default prefs slider 10 x 7 = 70/127). Mix RMS at full throttle: effects 2200 before, 4000 after; music 5100. Tracks trimmed 3 dB in the stand-in on top. The game's own sliders still work. Not heard by me.
+Audio (the maintainer: music far louder than the car). Not a stack problem: one bug. The game writes volume * master / 127 into every 3D sample [verified: disassembly 0x423d58, 0x424000], 2D samples and streams rely on the driver's master, and mss32.c applied master to all, so effects got master twice (0.55 x 0.55; at the default prefs slider 10 x 7 = 70/127). Mix RMS at full throttle: effects 2200 before, 4000 after; music 5100. Tracks trimmed 3 dB in the stand-in on top. The game's own sliders still work. Not heard by me.
 
 Ray-traced lighting: see 7d.
 
-Crash at Extreme (Ant): the terrain's polygon records live in the object, 16 bytes each, 16384 of them, unchecked; past that they overwrite its other fields (0x540260 on a bad pointer, last-run.log). game.c terrain_begin_hook starts the cursor in a 16 MB block of our own. Measured at Extreme, day, track 1 (ORR_POOL_LOG, sampled): up to 23123 polygons on Dead Man's Drop, 18464 on Campy, 3-6000 vertices against a limit of 32767.
+Crash at Extreme (the maintainer): the terrain's polygon records live in the object, 16 bytes each, 16384 of them, unchecked; past that they overwrite its other fields (0x540260 on a bad pointer, last-run.log). game.c terrain_begin_hook starts the cursor in a 16 MB block of our own. Measured at Extreme, day, track 1 (ORR_POOL_LOG, sampled): up to 23123 polygons on Dead Man's Drop, 18464 on Campy, 3-6000 vertices against a limit of 32767.
 
-Dirt, after Ant: "the tire dirt you had previously was better": ramp 10 ticks to 4, fade-out shorter (game.c). Not compared side by side; his eyes.
+Dirt, after the maintainer: "the tire dirt you had previously was better": ramp 10 ticks to 4, fade-out shorter (game.c). Not compared side by side; his eyes.
 
-Puddle lag (found from Ant's frame-trace.txt and last-run.log): render wall 25 ms with render CPU 2 ms, so the GPU. Then reproduced with ORR_VK_STATS=2, GPU time a frame at 2560x1440: 5 ms to 24 in the spray. Earlier checks looked at frame wall time only, off-screen, and missed it. Coverage by triangle area: see-through 2.5 screens normally, 25.8 at the peak, three batches of the game's spray sheets. Baked lighting per pixel on these took about 9 ms of it. Now: see-through draws are lit from their corners (draw.vert, light.x 6), and a batch over 5 screens draws every Nth sheet (fans sharing a first vertex; vk.c). Peak 13.6 ms. The spray is a little thinner. Night not explained: Ant saw none there; the one night run with hits had no slow frames. Real play still records itself: frame-trace.txt, "slow frame" lines in last-run.log.
+Puddle lag (found from the maintainer's frame-trace.txt and last-run.log): render wall 25 ms with render CPU 2 ms, so the GPU. Then reproduced with ORR_VK_STATS=2, GPU time a frame at 2560x1440: 5 ms to 24 in the spray. Earlier checks looked at frame wall time only, off-screen, and missed it. Coverage by triangle area: see-through 2.5 screens normally, 25.8 at the peak, three batches of the game's spray sheets. Baked lighting per pixel on these took about 9 ms of it. Now: see-through draws are lit from their corners (draw.vert, light.x 6), and a batch over 5 screens draws every Nth sheet (fans sharing a first vertex; vk.c). Peak 13.6 ms. The spray is a little thinner. Night not explained: the maintainer saw none there; the one night run with hits had no slow frames. Real play still records itself: frame-trace.txt, "slow frame" lines in last-run.log.
 
-Puddle lag, second round (Ant, on Extreme at night; frame-trace.txt): game CPU 15-19 ms there. Measured at 1440p through a puddle, game CPU mean, max: Far 4.7, 9.4, no frame over 16.7; Extreme at 2.5 times 11.9, 22.2, 133 of 1929 over; Extreme at 2 times 7.7, 15.4, none over. So Extreme is now 2 times the game's distance, and only one splash in three is made (game.c puddle_hit_hook, ret 0x18: six arguments). Spray thinning only on the 64 x 64 spray texture: it had also caught the terrain's blended passes, the checkered floor (Ant).
+Puddle lag, second round (the maintainer, on Extreme at night; frame-trace.txt): game CPU 15-19 ms there. Measured at 1440p through a puddle, game CPU mean, max: Far 4.7, 9.4, no frame over 16.7; Extreme at 2.5 times 11.9, 22.2, 133 of 1929 over; Extreme at 2 times 7.7, 15.4, none over. So Extreme is now 2 times the game's distance, and only one splash in three is made (game.c puddle_hit_hook, ret 0x18: six arguments). Spray thinning only on the 64 x 64 spray texture: it had also caught the terrain's blended passes, the checkered floor (the maintainer).
 
-Car shadows: draw.frag car_box_hit, a soft ray-box test per car, from the sun and from other cars' headlights. Boxes, one size [guess]. A car's own body takes neither its lights nor its shadow, which also fixes the taillight glow landing on the wrong part of the car (Ant). Lamp positions are still one fixed place per car.
+Car shadows: draw.frag car_box_hit, a soft ray-box test per car, from the sun and from other cars' headlights. Boxes, one size [guess]. A car's own body takes neither its lights nor its shadow, which also fixes the taillight glow landing on the wrong part of the car (the maintainer). Lamp positions are still one fixed place per car.
 
-Menus: VIDEO > More Options (8 rows, and Lighting's button), its Lighting page (6 rows), AUDIO > More Options (3). 0x45ce10 names the button Escape and B press: only Backs now; More's being named made them loop (Ant).
+Menus: VIDEO > More Options (8 rows, and Lighting's button), its Lighting page (6 rows), AUDIO > More Options (3). 0x45ce10 names the button Escape and B press: only Backs now; More's being named made them loop (the maintainer).
 
-Efficiency round (Ant: "optimization is the goal"). Frame at Extreme, 1440p, game CPU, ORR_TIME_LOG: was 7.6 ms mean, clouds 1.7, walk 2.1, land 1.5. Clouds drawn for the game's far plane (0x4ea330 fans to 3 x far, split to 3200 units, cost goes with far squared): about 0. -O3 on the generated code: 5.6 to 4.3 ms. Spray: splash_draw_hook draws one of a splash's 4 parts, chosen for its life, flecks 4 times as strong (vk.c, draw.frag bit 11); the old one-in-three and thinning are out, so the game's random numbers are back to its own. GPU in a puddle: 24 ms, then 13.6, now 8.4 at most.
+Efficiency round (the maintainer: "optimization is the goal"). Frame at Extreme, 1440p, game CPU, ORR_TIME_LOG: was 7.6 ms mean, clouds 1.7, walk 2.1, land 1.5. Clouds drawn for the game's far plane (0x4ea330 fans to 3 x far, split to 3200 units, cost goes with far squared): about 0. -O3 on the generated code: 5.6 to 4.3 ms. Spray: splash_draw_hook draws one of a splash's 4 parts, chosen for its life, flecks 4 times as strong (vk.c, draw.frag bit 11); the old one-in-three and thinning are out, so the game's random numbers are back to its own. GPU in a puddle: 24 ms, then 13.6, now 8.4 at most.
 
 Frames between ticks (game.c, More Options Frame Rate 60, 120, 144, Screen; default Screen): draw-only frames before each normal frame: 0x4d6be0 again with the update hook doing nothing and the times zero, then the flip. Snapshots at the update's end (camera rows and position, each car, wheels through [car+0x508]); blended in view_draw_hook, put back after. Puffs back-stepped by velocity (wheels' only). Up to one tick more input lag. Dumps at real time make frames slow enough that alpha saturates, so check motion with ORR_INT_ALPHA=0.5. See work/spray-interp-spec.md B for what is not blended (spray, helicopter, part arms, HUD, weather: step at 60). Not in two-player, menus, other drivers.
 
-Water simulation (Lighting > Water, Simulated by default, Original the game's; Lighting > Water Area, Large 128 m, Small 64 m; runtime/water.c, shaders water*, vk.c vkr_water_*; replaced the ripple grid and the spray sheets, Ant's "looks kind of bad, no interesting reflections"). Needs the bake's height field: with baked lighting off, Original. What water the game has [verified: .lev flags, .ob3 lists, frames]: puddles (0x4a1710; 2-5 Puddle_1 a track, plus Puddle_RainOnly in rain, none in snow; Campy has none), each 15-30 m on a dead flat cut-out of the terrain at +0x74, so no basin; the lake at height 0 (cells flagged 2: Campy 17179, Dead Man's 1584), which the game never draws as water (0x4d9340 clears view +0x38 bit 1; it shows as flat blue), set now (native_land.c) so the game's waves show past the grid. NO RIVERS anywhere: Everglade's "rivertrack" and Red Rock have none (river_dam is concrete, canyon_water.pcx a wooden tank). So Ant's river prototype was done on the lake. Method, written from the general shallow-water equations: staggered grid, a cell 25 units, one step a tick, numbered from the world modulo the image, so moving the grid copies nothing. A RGBA32F depth, ground, rest level, wet+foam; V RG32F flow on the +x, +z sides. Pass 0: flow from the surface's slope, upstream carrying of the flow, friction, wet/dry sides, clamped to a quarter of a cell a step, so no cell can give more than it has. Pass 1: depth from what crosses each side, the same number on both sides, so volume is kept: 14.4 m3 unchanged read back with 12 ghost cars at 40 m/s and the sources off (ORR_WATER_KEEP). Flux depth capped at 2 m for stability in the deep lake. Sources apart from that: recovery, a seep of 5% of what is missing a second plus 0.6 cm/s (an emptied 8 cm puddle half back in 4.5 s, full in about 10); a film away from its place drains 0.7 cm/s; ground stays wet 50 s. Puddles get an invisible lip of 3 cm round a rough oval, so they hold until a wave tops it. The lake's area edge relaxes to a third of the game's waves, which come in and run up the shore. Cars: every car drawn (a car not drawn pushes nothing); wheels from the car's matrix (the wheel objects' positions are the car's own [verified: log]), a pressure bump along the wheel's path this tick and a push out and along, velocity capped by the limit above (3.75 m/s). The grid sits ahead of the view, moved in steps of 16 cells, follows the first view in two-player. It only runs in the box round the puddles in it, or all of it when the lake is in reach; none there, no cost. Puddles not wholly inside stay the game's decal. Fixed step on game ticks, drawn between the last two states, at most 3 steps a frame: any frame rate is stable (same volumes at every read in real time and --test). Surface: mesh every 2 cells, no vertex buffer, after the world (time_world_hook, so cars are in the depth); reflections marched through a copy of the picture and a half-size distance image, falling back to where the ray goes in the picture's sky; Schlick brightening, refraction, depth tint, baked sun visibility and sky, lamps, headlights. Spray: 3000 small quads thrown from around the wheels, launched by the flow, only from foam; replaces splash draw (the objects are still created: shared RNG). Mismatch: the car's drag, sound and splash still come from the game's own rectangles, wherever the water has gone. Numbers, 890M, 2560x1440, Extreme, puddle in view, 6 ghost cars: GPU frame 6.25 ms mean, 6.96 max, Original 6.32, 7.45 (the game's decal cost as much); simulation 0.03 ms a step (208 x 132 cells), surface 0.15, copies 0.43 (first water view a frame). Worst case, the lake filling the grid, 512 x 512: simulation 0.24 ms, surface 1.83, frame 4.17 mean, 5.67 max. ORR_WATER_LOG=1 timings, state read back, positions; ORR_WATER_TEST=cars,puddle,m/s[,x,z] ghost cars and a fixed camera (puddle -1: at x, z); ORR_WATER_DEBUG; race.sh STEER="880:LEFT*30" (Slaughter track 1 at 878:LEFT*30 is through a real puddle).
 
 Fog (Lighting > Fog, Off by default, Original): game.c fog_*. The land's overlay skipped and the fog object's start set to 4 x far from the land on, mist bit off, so nothing has any; the sky keeps the real values (without them its horizon is a black band: first try nulled the object). Time hooks for world and fog are always installed now (they were only under ORR_TIME_LOG, which hid this).
 
-Anti-aliasing (Ant 2026-11-04: "TAA, FXAA, DLSS, and everything else"). Video > More Options > Anti-Aliasing: Off, FXAA, TAA, FSR 2,
+Anti-aliasing (the maintainer 2026-11-04: "TAA, FXAA, DLSS, and everything else"). Video > More Options > Anti-Aliasing: Off, FXAA, TAA, FSR 2,
 DLSS (only where it can run: the row lists what this machine has), 2x, 4x; Render Scale: Native, Quality, Balanced, Performance, Auto
 (TAA, FSR 2, DLSS). The renderer's scene (vk.c, from 1NSANE's lineage) had never run in this port: nothing called vk_scene_begin, so
 Colour Precision High did nothing either until now. runtime/taa.c is the game's side: the scene round 0x4daec0 for the race's main
@@ -176,22 +169,16 @@ car's matrix then and now, taa_car_hook; the sky with the camera, from the view'
 G -> clip. The game clears its depth inside the view, into the scene's: the copy back clears the back buffer's depth first and covers
 the whole target (without that the copy was depth-tested away and the back buffer's stale loading screen showed). FXAA: taa.frag
 mode 4, written from the method, in the scene's copy back. 2x: drawn 1.41 x each way. FSR 2: AMD's 2.2.1 source, copied from 1NSANE's
-third_party (MIT, not committed: third_party/), built when there. DLSS (2026-11-04, on the T7, RTX 4070, driver 595.99): NVIDIA's SDK v310.9.1 (codeload tarball, 717 MB; git clone ran at 60 KB/s)
-in ~/sdk/DLSS-310.9.1 on the T7, built with make DLSS=$HOME/sdk/DLSS-310.9.1 (the static NGX library; libnvidia-ngx-dlss.so.310.9.1
-copied into build/, next to the program, where dlss.c points NGX). Not inside the project there: the T7 sync deletes git-ignored
 folders that do not also exist here (third_party/DLSS went; FidelityFX-FSR2, present here, stayed). Runs: Native is DLAA, Quality
 1707x960, Performance 1280x720 into 2560x1440; motion view right. Validation: about 10 VUID-vkDestroyImage/Buffer "in use" each time
 the feature is made: NGX destroys scratch objects it has just recorded, also in a command buffer of its own submitted and waited for
-(tried, no change, taken out). Not on the Win Max (no SDK there, and AMD cannot run it); the row leaves it out where it cannot run.
 T7, 2560x1440, Extreme, baked lighting and water on, GPU per frame mean: Off 2.62-2.68, TAA 2.82, FSR 2 3.07, DLSS (any scale) 3.0. The water's own passes
 take no motion vectors (what is under them keeps theirs) and get the jitter.
-DEAD END, 890M (RADV): TAA's history as R16G16B16A16_SFLOAT render targets hung the GPU ring (kernel reset) every run, even a shader
 of one colour fetch; in the 16-bit scene's unorm format it runs. A copy back with no depth attachment hung it too. Check the kernel
 log (journalctl -k, "ring gfx timeout") after graphics changes: a reset can recover without the run seeing an error.
-Numbers, 890M, 2560x1440, Extreme, Slaughter day, GPU per frame mean: Off 4.97 (the scene with Colour Precision High), FXAA 4.75 (no
 cost to measure), TAA 5.21, FSR 2 9.64, 2x 8.28, 4x 15.83; TAA Quality 3.71; FSR 2 Quality 6.64, Balanced 5.90, Performance 5.49.
 
-CPU round 2026-11-04 (Ant: "cut CPU time"). ORR_PROFILE samples (perf needs root) of a real-time Challenge race, 4 cars, Everglade
+CPU round 2026-11-04 (the maintainer: "cut CPU time"). ORR_PROFILE samples (perf needs root) of a real-time Challenge race, 4 cars, Everglade
 sunset, Extreme, 1440p, Frame Rate 144, grouped by function with addr2line (work/prof.py, not committed): both threads' CPU per frame
 10.6 ms -> 6.0-6.7 ms; the game thread's world 6.0 -> 3.3 ms, its ground 3.1 -> 0.6-0.8 ms. Other jobs ran (a backup at 130%), so
 frame rates are rough: 105 -> 135 fps against the 144 cap. What it was:
@@ -210,15 +197,15 @@ Left, each 0.2-0.5 ms: the walk (marking each cell's objects), 0x527e60 (objects
 0x5609f0 (12.7 KB), 0x568d60, 0x52c8f0; libc's waits and copies. At Extreme 1440p the GPU is now the limit (about 7 ms a frame), so
 more CPU work saves power, not frames.
 
-Second-race crash (Ant on the Deck, fixed 2026-11-05): with in-between frames on, a new race's first update (from 0x4da670) ran
+Second-race crash (the maintainer on the Deck, fixed 2026-11-05): with in-between frames on, a new race's first update (from 0x4da670) ran
 int_snapshot over the last race's cars, freed; the car list was only cleared when the baked lighting loaded, after that update.
 level_load_hook (0x4d9c30, each race's setup) now clears it and the interpolation records. Reproduced and checked with race.sh,
 REAL=1, --option frame_rate=144 and STEER="300:ESC,620:DOWN,700:DOWN,800:ENTER,960:UP,1060:ENTER,1400:ENTER,1800:DOWN,1860:DOWN,
 2000:ENTER,2300:ENTER,2360:UP,2410:UP,2460:DOWN,2510:DOWN,2590:ENTER,2830:UP,2880:UP,2930:DOWN,2980:DOWN,3030:ENTER,4030:UP*900"
 (pause, Exit, Yes, Main Menu, Time Trial again; the pause menu ignores keys during its fade, the quit question defaults to No).
-Ant's other Deck reports (2026-11-05), played on the build copied there Nov 4 (md5 64d8da5c2f) before the current one arrived at
+the maintainer's other Deck reports (2026-11-05), played on the build copied there Nov 4 (md5 64d8da5c2f) before the current one arrived at
 22:30: puddles vanishing fits the water drawn under the scene (fixed Nov 4 16:27). Sky in front of things and blocky wall textures
-(fixed 2026-11-06, Ant's hint: sunset): the sun's glare is an additive 256x256 quad drawn after the view (0x4d6be0, outside the
+(fixed 2026-11-06, the maintainer's hint: sunset): the sun's glare is an additive 256x256 quad drawn after the view (0x4d6be0, outside the
 scene), depth-tested against the back buffer's depth, which the scene's copy back had cleared: it lay over trees and canyon walls
 in cloud-like blotches, strongest at sunset with the sun low behind them. Found by bisecting options (Colour Precision Original
 clean, every other option still blotched) and ORR_DRAW_LOG=<frame> (each draw of a frame: the draws were the same either way, the
@@ -227,17 +214,15 @@ same size; at another size (FSR 2, TAA, DLSS below Native) a pass writing gl_Fra
 resolve 5), as RADV has no blits of D32_SFLOAT_S8_UINT. The scene's depth image takes TRANSFER_SRC for it. Dead ends: the clouds
 (0x4ea330) at the far depth and with their draws dropped (no change); the scene's alpha format (no change); the lake bit.
 
-Restart crash (Ant, fixed 2026-11-02): Restart runs a race's first update from inside the old one (0x4d7690 > 0x4d7d00 > 0x4d7510 > 0x4d7690), the cars going meanwhile; int_snapshot read a car whose wheel list was 0. Only with in-between frames on (a screen over 60 Hz or Frame Rate over 60), so --test never sees it. A nested update now forgets the car list and interpolation records. Test: REAL=1 race.sh with STEER="300:ESC,420:DOWN,470:UP,540:ENTER,660:ENTER" and --option frame_rate=144. Puddles: a new batch of 0x4a1710 calls replaces the list and resets the grid.
+Restart crash (the maintainer, fixed 2026-11-02): Restart runs a race's first update from inside the old one (0x4d7690 > 0x4d7d00 > 0x4d7510 > 0x4d7690), the cars going meanwhile; int_snapshot read a car whose wheel list was 0. Only with in-between frames on (a screen over 60 Hz or Frame Rate over 60), so --test never sees it. A nested update now forgets the car list and interpolation records. Test: REAL=1 race.sh with STEER="300:ESC,420:DOWN,470:UP,540:ENTER,660:ENTER" and --option frame_rate=144. Puddles: a new batch of 0x4a1710 calls replaces the list and resets the grid.
 
-Real-time numbers, Challenge with 4 cars, Everglade sunset, 1440p, Extreme, 890M, Frame Rate 144, other jobs on the machine (load 5): anti-aliasing off GPU 7.31 ms mean, 10.85 p99, 128 fps, game CPU world 5.28; anti-aliasing 4x (5120 x 2880) GPU 30.32 mean, 41.82 p99, 32 fps: Ant's whole race ran at this, about 30 fps (his log's frame numbers against time; the slow-frame log stops at 400 lines).
 
-Blocky ground (Ant): the terrain's blended passes were lit by their 5 m corners next to pixels lit per pixel (the spray-saving mode 6): now only small (64 x 64 or less) textures.
+Blocky ground (the maintainer): the terrain's blended passes were lit by their 5 m corners next to pixels lit per pixel (the spray-saving mode 6): now only small (64 x 64 or less) textures.
 
-All of it together, Extreme, night, Darkest off, 1440p on the 890M, Everglade through a puddle, one car: game CPU 4.4 ms mean, 9.5 max, none over 16.7 (was 7.6 and 22); GPU 5.5 mean, 8.9 max (was 24 at the peak).
 
 Right stick camera (More Options; game.c view_draw_hook): the stick's place is the angle, eased: right looks right, full over looks back, up rises to about 43 degrees, down dips 7. The camera is turned for the drawing and put back after the view, so the game's chase never sees it. A camera within 3 m of the car turns on the spot. Off in a two-player race (both would turn); per player later. Sound still follows the game's camera.
 
-Particle flicker where cars' clouds overlap (Ant found it): overlap passed the march's budget, so every puff's steps changed frame to frame and the farthest were dropped. Budget 10 to 40, coarsening eases in, dropping only at 3 times over, ties in the sort broken by serial (vk.c). Not seen by me with cars overlapping: needs Ant's word.
+Particle flicker where cars' clouds overlap (the maintainer found it): overlap passed the march's budget, so every puff's steps changed frame to frame and the farthest were dropped. Budget 10 to 40, coarsening eases in, dropping only at 3 times over, ties in the sort broken by serial (vk.c). Not seen by me with cars overlapping: needs the maintainer's word.
 
 Countdown: laid out right of the middle by the game (centres 525 and 558 of 1024); centred in vk.c by its size and place. [verified: frames, 3, 2, 1, GO]
 
@@ -251,7 +236,7 @@ Don't wait on a process with pgrep -f on its own name in a shell loop: the loop 
 
 Debug launcher: tools/dev/race.sh, any location, track, car, paint, time and weather through the Time Trial menus, all cars unlocked (ORR_UNLOCK_ALL hooks 0x4784f0, ORR_RACE_LOOK writes 0x5cea00 at 0x4da920). The header lists the numbers. Keys at 50-frame spacing: 30 dropped some.
 
-Streamer mode (VIDEO > More Options, game.c texture_name_hook): the seven flagged paints load the car's plain paint, also dirty and muddy, for AI cars and previews too. List from the 3D Car Garage chat, each texture looked at: Blackfoot 3, 4 (bug15); Comanche 3, 4 (bug05); Bronco 3 (bug14); Polecat 3 (bug20); Firesole 5 (bug17). The menu still offers those numbers, showing plain.
+Streamer mode (VIDEO > More Options, game.c texture_name_hook): the seven flagged paints load the car's plain paint, also dirty and muddy, for AI cars and previews too. List: each texture looked at: Blackfoot 3, 4 (bug15); Comanche 3, 4 (bug05); Bronco 3 (bug14); Polecat 3 (bug20); Firesole 5 (bug17). The menu still offers those numbers, showing plain.
 
 Night (More Options, Original, Dark, Darkest): no re-bake. draw.frag scales lit colour and specular (the fog) by 1, 0.55, 0.3 at night, flat non-HUD draws (sky) too; lamps, being additive, stay. Needs the baked lighting on.
 
@@ -262,13 +247,12 @@ Menu table: only 11 widget ids were free. table_new_hook gives the game's table 
 T7, with these: fncheck baseline unchanged, lockstep identical over 3,600 frames, a real-time race of 5,200 frames on the RTX 4070 with validation on: no messages.
 
 T7, with the fixes above: fncheck and lockstep unchanged; a race with stencil, Extreme, AO and dust on the RTX 4070, 5200 frames: no validation messages.
-Not done: ray-traced shadows. Findings (static reading of 1nsane-native's shadows.c):
+Not done: ray-traced shadows. Findings (static reading of our 1NSANE port's shadows.c):
 the RT casters need draws with matrices (vk.c caster requires k), and pretransformed draws have only clipped, visible
 triangles, so positions recovered from x, y, w give no casters off screen: shadows would vanish at the edges. Solid
 shadows need world meshes hooked before the game's own transform, code not read yet, and the game's own shadows off.
 
-#### 7d. Ray-traced lighting, baked ahead of time (Ant 2026-10-31: "real lightmaps for everything")
-Baked offline by rays, read back per pixel at almost no cost: 0.4 ms a frame at 2560x1440 on the 890M (6.8 to 7.25 ms, same frames, ORR_FRAME_TRACE). On by default; VIDEO > More Options, "Ray-Traced Lighting", Original puts the game's light back.
+#### 7d. Ray-traced lighting, baked ahead of time (the maintainer 2026-10-31: "real lightmaps for everything")
 
 Baking: `tools/bake/bake_all.py [SLUG...]` (needs the rip's tracks in Car Models; about 25 minutes on 16 threads here, 15-25 s a bake). export.py turns a track's GLB into triangles in game units (terrain, opaque and cut-out scenery; cut-outs keep an alpha mask so trees cast tree shadows). bake.c is our own CPU ray caster (BVH, no libraries). One bake per layout per sun direction, looks whose suns are within 1 degree sharing one: 95 files, 421 MB in ~/.local/share/offroad-native/lightmaps (not in git, made from the game), and index.txt: env, layout, look, file, sun, colours from the rip's sidecars. A bake holds: sun visibility at 16 texels a cell (31 cm, capped at 8192), sky visibility and one bounce at 4 a cell, the same three in a grid draped over the terrain, 2 a cell x 12 layers 2 m apart, for objects and cars, and the height field. tools/bake/view.py shows one.
 
@@ -288,7 +272,7 @@ Result 2026-11-02, 14 unforced race runs on all six locations, tracks 1 and 2, d
 Measured (ORR_TIME_LOG, Dead Man's Drop 1, ms a frame, 2 alternating runs each, other sessions loading the machine): Extreme walk 1.82 to 0.51, land 0.86 to 0.75, world 4.4 to 3.1; Far walk 1.19 to 0.35, land 0.74 to 0.68, world 3.5 to 2.8. What is left in land is mostly the clipper's flushes into d3d.c's draw path; the rest of the world is object drawing (0x527e60, 0x5609f0, 0x52c8f0, 0x54ea20's own loops).
 
 ## 8. Not done yet (next)
-Resolution and frame limit are options.txt only: More Options has room for two more rows. Play through by Ant. Real audio device and real pad, only scripted so far.
+Resolution and frame limit are options.txt only: More Options has room for two more rows. Play through by the maintainer. Real audio device and real pad, only scripted so far.
 Network play (DirectPlay stand-in has no connections). Frame-time and CPU measurements not taken. The
 Championship and later divisions not played beyond the first race's start.
 
@@ -298,39 +282,72 @@ Championship and later divisions not played beyond the first race's start.
 0x515c70, 0x523550, 0x52d8e0) [guess: the same harmless classes as the other ports; not each checked].
 tests/fncheck_baseline.txt.
 
-## Checks on the T7 (2026-10-30)
 fncheck: nothing outside the baseline. Lockstep: memory identical on all 3600 frames, menus into a race,
 keyboard, widescreen off (test runs default to off). tools/dev/ws_check.sh, the same race with widescreen on and off:
 speed and gear equal at frames 3300, 3600, 3900, 4200 [verified: gauge crops], so it does not change the
 driving; memory is not compared there. Validation on lavapipe: 20 errors, all vkCreateShaderModule for
 features it lacks (ray query, buffer addresses, non-uniform indexing), none from a draw; the shaders
-are hardtruck2-native's unchanged. On the RTX 4070: no validation messages through a 3400-frame run into a race. With the Widescreen row (same day): fncheck and lockstep unchanged; switching it on with the pad and racing,
+are our Hard Truck 2 port's unchanged. On the RTX 4070: no validation messages through a 3400-frame run into a race. With the Widescreen row (same day): fncheck and lockstep unchanged; switching it on with the pad and racing,
 6000 frames on the RTX 4070: no validation messages. With the button icons (2026-10-31): fncheck and lockstep unchanged (keyboard runs do not load the icons in test
 mode); pad into a race, 3600 frames on the RTX 4070: no validation messages, 10 font images written.
 With the merged controllers (2026-10-31): fncheck and lockstep unchanged; two pads in a two-player race, widescreen,
-6300 frames on the RTX 4070: no validation messages. On the T7 the validation messages go to the game's stdout, not its log.
 
 ## T7
-tools/dev/translator_check.sh runs fncheck and lockstep. The game is at the usual path on the T7.
-Self-contained since 2026-11-23 (Recomp Advisor's farm check): third_party/sdl3 and .venv used to be links
-into hardtruck2-native, 1nsane-native and lander-web, which the T7 and the studio PC didn't all have.
+Self-contained since 2026-11-23: third_party/sdl3 and .venv used to be links
 tools/deps.sh now builds SDL3 3.4.18 from its source release (sha256-checked) into third_party/sdl3 and sets
 up .venv (Capstone, Unicorn), and the Makefile stops with a pointer to it when SDL3 is missing. Neither
 folder is synced to workers (both gitignored), so a new worker runs tools/deps.sh once; with VENV_FROM=<a
 venv already there> and the SDL3 tarball copied over it needs no download.
+
+## The Steam release (2026-12-24)
+Steam app 2742010 (build 19567505) against the ZOOM Platform copy [verified: sha256 of every file]: OffRoadBump.exe,
+OffRoadMatrox.exe, OffRoadNormal.exe, Main.mng, Levels.mng, Mss32.dll, binkw32.dll and the sounds are the same files.
+Different: OffRoad.exe (Setup.exe copies one of the three programs over it; ZOOM ships the Bump one there, Steam the
+Normal one), Setup.exe, DK_Logos.bik, and Steam adds credits.bik. Steam has no Configs, Savegame, BestTimes.dat or
+Siren.txt until the game writes them. So the build config names OffRoadBump.exe (MODULES) and the port never opens
+OffRoad.exe. Steam's folder has spaces in its name: GAME is quoted everywhere.
+Two things followed from the missing Configs. padgame.c took the keyboard's entry in p1controll.cfg from the game folder's
+file and wrote no controller bindings without one; it now takes the defaults from the game's own tables (0x5978a0, 0x5978c8)
+[verified: the same ten names as ZOOM's files]. And with no configs\fecontext.cfg (float 3.0, two names of 20 bytes, the
+division reached: 0x4601a0, 0x460410) the menus take another route, so scripted keys land on the wrong screens
+[verified: the Steam run stopped at the vehicle screen]: race.sh and translator_check.sh start from tools/dev/seed_user.sh's
+file, and race.sh's FRESH=1 leaves it out.
+The European game (the free DLC 2802270, in the game's OffRoad folder) is another program: linked 2001-02-21, about half
+of its code bytes the same [verified: 24-byte windows], its own .mng files. It translates without errors (5542 functions),
+but every address in builds/orr_zoom.py HOOKS and in runtime/ would have to be found again in it. Not supported.
+
+## The European look (the maintainer, 2026-12-24)
+Option look=european (More Options > Look, from the next start; the row is there only if the DLC is found): runtime/european.c, whose
+head comment has how: the DLC's files where they differ, the program's own Redneck switch 0x5857b4 cleared, and the 24 drivers and
+14 teams from the DLC's program. Between the two games the car settings (BuggyConfigs) and the AI's lines are the same files
+[verified: archive contents]; all 24 track_N\*.ob3 and 6 .lev differ. [verified: every entry asked for by name, 914 files
+unpacked equal to the archive's.] The DLC's .mng is not opened by the game itself.
+Lighting: lightmaps_european beside lightmaps (light.c), both optional and made on the player's computer (the maintainer): make lighting,
+make lighting-european, tools/bake/lighting.py. tools/bake/tracks is the track rip's converter, without its car half, so the
+bake no longer needs Car Models. All 24 European tracks convert with no model missing, and an American track made by the moved
+tool is the same file as before [verified]. Two PCs can share a set: --shard, then --join.
+tools/dev/look_probe.sh races all six locations by day, sunset and night with it, then turns the row in the menu and starts again
+[verified 2026-12-24: 18 races, no validation messages, each with its own maps; the row is saved and the next start is European].
+Still the Redneck game's: its music, and spot sounds the European game doesn't have (cows, sheriff) [guess: not listened to].
+
+## Checks per change
+- tests/smoke.sh: build and one scripted race; the car's path must be the recorded one.
+- tools/dev/stores_check.sh: that race on the ZOOM and Steam copies at once, each with a fresh player folder.
+- tools/dev/translator_check.sh: fncheck and lockstep side by side (stores_lockstep.sh: lockstep on both copies). Before
+  a toolkit move, an install or a release.
 
 ## Test recipe
     SIZE=1024x768 bash tools/dev/shot.sh work/s 5700 300 "100:ESC,300:ESC,500:ESC,700:ESC,1000:UP,1040:UP,1080:UP,1200:ENTER,1500:ENTER,1800:ENTER,2100:ENTER,2400:ENTER,2700:ENTER,3100:UP*2600"
 Frame dumps land in work/s as .ppm. (Escapes after the movies move the menu's selection to Exit Game,
 so the UPs reach Time Trial.)
 
-Engine sound (researched 2026-11-10 for the 1NSANE car ports chat; full write-up kept outside the repo in work/engine-sounds-for-1nsane.md). Per-frame update 0x425800 with the rpm and load from 0x495730. Only the range table at 0x58cf90 is used: its switch at 0x58d224/0x58d230 is a constant 0. Pitch is 22050 × 2^(rpm·x2/recorded − 1). Load shifts the sample windows by −500 × load and scales volume by max(0.4, 0.85 × load). rev.wav is the one-shot start sound (FUN_00425e30); the loops wait for it to finish. The gear whine voice is dead. Measured [verified, scripted, all 16 cars]: idle 650 rpm, 9000 rpm cap seen only on a reset, automatic upshifts at 4900–7100 rpm (Hurricane about 8500). Debug: ORR_RPM_LOG=<frames> logs each drawn car's drivetrain +0x28 rpm, +0x44 gear (0 reverse, 1 neutral [guess]), +0x9dc load and sound set. race.sh menu car order fixed: 4 Mantis, 6 Borneo, 7 Bronco, 11 Cobra, 12 Thunderhawk (internal car-table names; [verified] by the logged physics against each BuggyConfigs file, and for 0, 11, 12 by the ObjectBin\BuggyN.bin the race loads).
+Engine sound (researched 2026-11-10 for our 1NSANE car ports; full write-up kept outside the repo in work/engine-sounds-for-1nsane.md). Per-frame update 0x425800 with the rpm and load from 0x495730. Only the range table at 0x58cf90 is used: its switch at 0x58d224/0x58d230 is a constant 0. Pitch is 22050 × 2^(rpm·x2/recorded − 1). Load shifts the sample windows by −500 × load and scales volume by max(0.4, 0.85 × load). rev.wav is the one-shot start sound (FUN_00425e30); the loops wait for it to finish. The gear whine voice is dead. Measured [verified, scripted, all 16 cars]: idle 650 rpm, 9000 rpm cap seen only on a reset, automatic upshifts at 4900–7100 rpm (Hurricane about 8500). Debug: ORR_RPM_LOG=<frames> logs each drawn car's drivetrain +0x28 rpm, +0x44 gear (0 reverse, 1 neutral [guess]), +0x9dc load and sound set. race.sh menu car order fixed: 4 Mantis, 6 Borneo, 7 Bronco, 11 Cobra, 12 Thunderhawk (internal car-table names; [verified] by the logged physics against each BuggyConfigs file, and for 0, 11, 12 by the ObjectBin\BuggyN.bin the race loads).
 
-Handling (measured 2026-11-10 for the 1NSANE car ports chat; write-up kept outside the repo in work/handling-for-1nsane.md). Units [verified]: cm, 60 ticks a second, gravity 1.8 cm/tick² = 64.8 m/s². Config parser 0x4c61f0: key table 0x5a20f8 (name, destination, default) into a 0x11c-byte block per car at 0x5cc030; read by 0x492d70 (car) and 0x4a2e40 (wheels). Suspension [verified]: spring object at wheel +0x24c; anchor (+0x40) = model attach point lowered by radius (wheel +0x40c, 37.19) × (ride height + 0.15), and this is full droop. Travel +0xf0 is clamped to −radius..MaxExtension (+0x12c) by 0x4d59a0. Stiffness +0x120 = Front Spring Y × mass (Rear Spring Y is never read there). Gear tables at 0x59bd40, 8 floats per gearbox: reverse, neutral, forward gears. Debug: ORR_CAR_LOG=<frames> logs the first car's position, gear, rpm and four wheel travels, plus each car's spring geometry once; run with tools/dev/race.sh.
+Handling (measured 2026-11-10 for our 1NSANE car ports; write-up kept outside the repo in work/handling-for-1nsane.md). Units [verified]: cm, 60 ticks a second, gravity 1.8 cm/tick² = 64.8 m/s². Config parser 0x4c61f0: key table 0x5a20f8 (name, destination, default) into a 0x11c-byte block per car at 0x5cc030; read by 0x492d70 (car) and 0x4a2e40 (wheels). Suspension [verified]: spring object at wheel +0x24c; anchor (+0x40) = model attach point lowered by radius (wheel +0x40c, 37.19) × (ride height + 0.15), and this is full droop. Travel +0xf0 is clamped to −radius..MaxExtension (+0x12c) by 0x4d59a0. Stiffness +0x120 = Front Spring Y × mass (Rear Spring Y is never read there). Gear tables at 0x59bd40, 8 floats per gearbox: reverse, neutral, forward gears. Debug: ORR_CAR_LOG=<frames> logs the first car's position, gear, rpm and four wheel travels, plus each car's spring geometry once; run with tools/dev/race.sh.
 
 ## On AntiStatic (moved 2026-11-12)
 The translator and the runtime core now come from AntiStatic, the shared recompilation toolkit, pinned as a
-submodule in third_party/antistatic at v0.2.0 (Ant, 2026-11-12: move every game fully onto it). Deleted:
+submodule in third_party/antistatic at v0.2.0 (the maintainer, 2026-11-12: move every game fully onto it). Deleted:
 tools/recomp.py, codegen.py, discover.py, fpustack.py, pe.py, x86.py, memdiff.py, and runtime/ advapi32, com,
 dinput, dsound, files, fpu, gdi32, kernel32, kernel32x, keys, main, mem, ole32, options, pad, prof, res, sync,
 user32, user32x, win, winmisc, winmm, mss32 (.c) with cpu.h, input.h, options.h, pad.h, runtime.h, sound.h,
@@ -361,8 +378,8 @@ the water, car lights, scene objects, SSAO, depth-back and the options/widescree
   have 0 to 15 pixels of about a million one level off (e.g. frame 3600: (1077,188) blue 30 vs 29, (561,232)
   56 vs 55). Ruled out, each by a run (2026-11-13): FAST_SCREEN (off: the same pixels), the volumetric dust's sort
   (volumetric_dust=off: the same), the draw shaders' compilation (the old renderer's draw.frag/draw.vert SPIR-V
-  swapped in: frames byte-identical to the new renderer's), ambient occlusion (off: the same). Recorded with the
-  AntiStatic chat as an unexplained one-level difference in 2-15 pixels of day frames: invisible, gameplay identical.
+  swapped in: frames byte-identical to the new renderer's), ambient occlusion (off: the same). Recorded with
+  AntiStatic as an unexplained one-level difference in 2-15 pixels of day frames: invisible, gameplay identical.
 - Since v0.2.1 (pin v0.2.2, 2026-11-13) the core has what the port first stood in for: win_key, mem_heap_ops,
   mem_ranges and cpu_dead_stacks (native_land.c's terrain A/B check is whole again), the --test mixer clock at
   each presented frame (PORT_TEST_SOUND_AT_FRAME, set before timers_run_due as the old main.c did),
@@ -380,26 +397,23 @@ pre-move build; frames 3600-4500 identical; frame 4800 and the sound recording d
 doesn't repeat them either (two runs differ too); sound levels per 5 s match within that run-to-run noise.
 A real-time run at 144 fps through the pause menu's Restart: no crash, the options template written.
 
-Steam Deck benchmark (2026-11-14, Ant via the AntiStatic chat: "performance appears degraded"): ~/DevWork/offroad-bench/bench.sh
 (outside the repo), headless --container on the Deck, real time, off-screen 1280x800, frame_rate 144, vsync off, Everglade 1 day,
 Highrider, full throttle 1800 frames, each build twice alternated. Pre-move b261445 vs AntiStatic v0.2.9: frame 5.60 vs 5.70 ms
 (GPU-bound: GPU 5.13 vs 5.25 ms); game thread CPU 0.99 vs 1.71 ms a frame (vertex processing 0 vs 0.12, draw recording 0.66 vs
 0.85); process CPU 21.8 vs 24.2 s. The toolkit's FAST_SCREEN fills the 128-byte SwVertex where this port's VkVtx copied the game's
-40-byte vertices (the 2026-11-04 CPU round's biggest win): told the AntiStatic chat.
+40-byte vertices (the 2026-11-04 CPU round's biggest win): told AntiStatic work.
 Then (2026-11-14): AntiStatic v0.2.26 sends FAST_SCREEN draws to the render thread as the game's 40 bytes
 (frames identical to v0.2.9 on every repeatable frame, the race trace identical), and v0.2.28 spins the render
 thread 200 pauses before sleeping instead of 2000 (ORR_RENDER_SPIN=N at run time). ORR_PROFILE on the laptop,
 same race, CPU ms: pre-move 3230, v0.2.26 3857 (render_main's spin 513 of it), v0.2.28 3624 (spin 68, the 40-byte
-expansion 51). Deck (~/DevWork/offroad-bench/bench2.sh, per-thread CPU from /proc): spin 2000 / 200 / 0 all 5.6 ms
 frames (GPU-bound), whole-run CPU 22.9 / 21.3 / 21.5 s (pre-move 21.8). The vk stats line's "game thread CPU" was
 always the render thread's (timed where the frame-end stats run); v0.2.29 labels it so. ORR_CPU_FROM is the game
-thread's: about 2.9-3.0 ms a frame in every build. Installed v0.2.29 2026-11-14 (Ant's yes).
-AntiStatic v0.2.30 (2026-11-14, Ant's AntRecomp report: "program exited with code 38" after a normal quit): a real run
+thread's: about 2.9-3.0 ms a frame in every build. Installed v0.2.29 2026-11-14 (the maintainer's yes).
 that the game quits normally exits 0; the log keeps the game's own code (whatever eax held: 13 or 38). Checked with
 ORR_KEYS="100:ESC,300:ESC,500:ESC,700:ESC,1000:ENTER,1300:UP,1500:ENTER" (Exit Game, then Yes: the dialog starts on
 No) off-screen: exit 0, log "code 13". Frames and race trace identical to v0.2.9. Installed.
 
-Black blocks on track walls at night (Ant, 2026-11-18; "you never resolved that"): hard-edged dark polygons on the banks where the
+Black blocks on track walls at night (the maintainer, 2026-11-18; "you never resolved that"): hard-edged dark polygons on the banks where the
 headlights fall, with Car Light Shadows on [verified: off, they go; Everglade 1 night, frame 3600 of race.sh 0 1 0 0 night with
 night=darkest, draw_distance=extreme, antialiasing=4x]. The headlight rays (draw.frag LIGHT_RAYS, from the lamps to each lit point,
 stopping 15 cm short) hit the banks' own coarse facets: a low lamp lights a wall that folds in and out, and each fold "shadowed" the

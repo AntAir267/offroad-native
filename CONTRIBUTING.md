@@ -18,8 +18,8 @@ without ever changing how it plays.
   never only an environment variable, a launcher or a file to edit. The original look stays one setting away.
 - **Every controller works.** Any controller drives player 1, plugged in before or after the game starts, in any
   order, with the keyboard still working; the second one connected drives player 2 only in a two-player race.
-- **Every enhancement can be turned off,** and what's on by default has to hold the full frame rate on a
-  Radeon 890M handheld (the GPD Win Max 2) and the Steam Deck.
+- **Every enhancement can be turned off,** and what's on by default has to hold the full frame rate on
+  an AMD handheld PC and the Steam Deck.
 - **Measure.** Speed changes come with before and after numbers (frame times, CPU and GPU time) on the same route.
 - **Write it down.** `DESIGN.md` is the project's record: add what you found and what you changed, and mark claims
   you haven't checked as [guess] and checked ones as [verified], with the evidence.

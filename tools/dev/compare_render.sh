@@ -1,7 +1,7 @@
 #!/bin/bash
 # Renderer A/B check: the same scripted scenes run twice, with options A and B (e.g.
 # "renderer=original" "renderer=native"), presents dumped at fixed frames and compared pixel for
-# pixel ("env:VAR=value" sets a variable instead). Deterministic pixels need lavapipe (t7 run --vk-software). Writes work/cmp/summary.txt and
+# pixel ("env:VAR=value" sets a variable instead). Deterministic pixels need lavapipe (Mesa's software Vulkan). Writes work/cmp/summary.txt and
 # work/cmp/<scene>_<frame>.png (A | B | difference) for frames that differ.
 #   tools/dev/compare_render.sh "renderer=original" "renderer=native"
 A=$1; B=$2

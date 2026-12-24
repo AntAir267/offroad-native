@@ -39,6 +39,8 @@ static const char *const help[][2] = {
     {"map_lights", "map_lights: on (the lamps on the tracks light what is around them at night and dusk, baked with their shadows) or off"},
     {"night", "night: original, dark or darkest (with baked_lighting)"},
     {"streamer_mode", "streamer_mode: on hides the paint jobs with the Confederate flag; each loads the car's plain paint"},
+    {"look", "look: redneck, or european (the European game's signs, paint jobs, scenery, sounds, drivers and teams, from Steam's free DLC; from the next start)"},
+    {"european_files", "european_files: the European game's folder, when it is neither the game's OffRoad folder nor in a Steam library"},
     {"music_level", "music_level, engine_level, effects_level: 0..15, 10 as the game made them (music starts at 7)"},
     {"engine_level", "engine_level: see music_level"},
     {"effects_level", "effects_level: see music_level"},
@@ -60,7 +62,7 @@ static const char *const help[][2] = {
    option, commented out at its default, from these two */
 static const char *const def[][2] = {
         {"display", "window"}, {"resolution", "native"}, {"widescreen", "on"}, {"antialiasing", "off"},
-        {"textures", "smooth"}, {"colour_precision", "high"}, {"ambient_occlusion", "on"}, {"volumetric_dust", "on"}, {"baked_lighting", "on"}, {"night", "original"}, {"car_lights", "on"}, {"fog", "off"}, {"water", "simulated"}, {"water_area", "large"}, {"frame_rate", "display"}, {"camera_stick", "on"}, {"car_shadows", "on"}, {"car_light_shadows", "on"}, {"map_lights", "on"}, {"streamer_mode", "off"}, {"music_level", "7"}, {"engine_level", "10"}, {"effects_level", "10"}, {"draw_distance", "far"}, {"vsync", "on"},
+        {"textures", "smooth"}, {"colour_precision", "high"}, {"ambient_occlusion", "on"}, {"volumetric_dust", "on"}, {"baked_lighting", "on"}, {"night", "original"}, {"car_lights", "on"}, {"fog", "off"}, {"water", "simulated"}, {"water_area", "large"}, {"frame_rate", "display"}, {"camera_stick", "on"}, {"car_shadows", "on"}, {"car_light_shadows", "on"}, {"map_lights", "on"}, {"streamer_mode", "off"}, {"look", "redneck"}, {"music_level", "7"}, {"engine_level", "10"}, {"effects_level", "10"}, {"draw_distance", "far"}, {"vsync", "on"},
         {"frame_limit", "off"}, {"render_thread", "on"}, {"rumble", "on"}, {"controller_deadzone", "6"},
     {NULL, NULL}};
 int port_option_default(int i, const char **key, const char **value)
@@ -107,6 +109,8 @@ void game_frame(unsigned long frame) { (void)frame; }
 /* game.c's game_init runs these first, in the order the port's own start-up had them */
 void port_game_init_first(void)
 {
+    extern void european_init(void);
+    european_init();
     widescreen_init();
     padgame_init();
     bink_init();

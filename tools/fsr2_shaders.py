@@ -18,7 +18,7 @@ table the reprojected history came out heavily blurred, frame after frame (a sti
 QUALITY had a third of OFF's detail, less than a plain bilinear upscale), its edges ghosted and
 moving with the jitter, a fifth of a pixel each frame: the "heat-haze" shimmer. The table's values
 do not reach the shader (the formula in place of its read: sharp and steady; a constant: the same
-blur and wobble). The reference weights cost about 0.4 ms a frame at QUALITY on a Radeon 890M
+blur and wobble). The reference weights cost about 0.4 ms a frame at QUALITY on an AMD integrated GPU
 (DESIGN.md decision 4, temporal anti-aliasing).
 
 usage: fsr2_shaders.py FSR2_API_DIR OUT_DIR [glslangValidator]"""

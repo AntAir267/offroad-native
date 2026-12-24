@@ -1,5 +1,6 @@
 # Off-Road native: build the runtime and the C generated from the user's own OffRoad.exe.
-#   make GAME=<folder with OffRoad.exe>      translate + build build/offroad
+#   make GAME=<the game's folder>      translate + build build/offroad (from its OffRoadBump.exe,
+#   the same file in the ZOOM and Steam releases)
 # Python with Capstone (and Unicorn, for the function check): the repository's .venv if there is one
 PY ?= $(firstword $(wildcard .venv/bin/python) python3)
 GAME ?= $(HOME)/.local/share/offroad-native/game
@@ -42,7 +43,7 @@ GEN_OBJ = $(patsubst gen/%.c,build/obj/gen_%.o,$(GEN_SRC))
 all: build/offroad
 
 gen/funcs.h: $(wildcard $(ANTISTATIC)/translator/*.py) $(BUILD_CFG)
-	$(PY) $(ANTISTATIC)/translator/recomp.py $(GAME)/OffRoad.exe $(BUILD_CFG) gen
+	$(PY) $(ANTISTATIC)/translator/recomp.py "$(GAME)" $(BUILD_CFG) gen
 gen/table.c gen/stubs.c: gen/funcs.h ;
 gen/files.mk: gen/funcs.h
 	@echo 'GEN_CODE = $(sort $(wildcard gen/code_*.c))' > $@
@@ -89,7 +90,7 @@ endif
 # DLSS (third_party/DLSS: NVIDIA's DLSS SDK, cloned locally at v310.9.1, NVIDIA RTX SDKs licence; not committed): runtime/dlss.c, vk.c's
 # other upscaler on FSR 2's inputs. Linux: its static NGX library, and the DLSS feature library copied next to the program, where
 # dlss.c tells NGX to look. Without the SDK the game builds without DLSS (the Anti-Aliasing row leaves it out); it runs only on
-# NVIDIA RTX cards (the T7's PCs).
+# NVIDIA RTX cards.
 DLSS ?= third_party/DLSS
 ifneq ($(wildcard $(DLSS)/include/nvsdk_ngx_vk.h $(DLSS)/lib/Linux_x86_64/libnvsdk_ngx.a),)
 CFLAGS_RT += -DHAVE_DLSS -I$(DLSS)/include
@@ -109,18 +110,31 @@ build/obj:
 	mkdir -p $@
 
 # make install: the game in ~/.local/opt/offroad-native with an applications-menu entry and the
-# game's own icon (taken from the user's OffRoad.exe)
+# game's own icon (taken from the user's copy). The installed game reads the game's folder through
+# ~/.local/share/offroad-native/game, made here as a link to GAME when there is none yet.
 PREFIX ?= $(HOME)/.local/opt/offroad-native
 APPS ?= $(HOME)/.local/share/applications
 install: all
-	mkdir -p $(PREFIX) $(APPS)
+	mkdir -p $(PREFIX) $(APPS) $(HOME)/.local/share/offroad-native
+	@l="$(HOME)/.local/share/offroad-native/game"; [ -e "$$l" ] || [ -L "$$l" ] || \
+		{ ln -s "$$(realpath "$(GAME)")" "$$l" && echo "the game's folder: $$l -> $$(readlink "$$l")"; }
 	cp build/offroad $(PREFIX)/offroad.new && mv -f $(PREFIX)/offroad.new $(PREFIX)/offroad
-	-$(PY) tools/icon.py $(GAME)/OffRoad.exe $(PREFIX)/offroad.png
+	-$(PY) tools/icon.py "$(GAME)/OffRoadBump.exe" $(PREFIX)/offroad.png
 	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Off-Road: Redneck Racing' \
 		'Comment=Off-Road recompiled for Linux, on Vulkan, with controller support' \
 		'Exec=$(PREFIX)/offroad' 'Icon=$(PREFIX)/offroad.png' 'Categories=Game;' \
 		'StartupWMClass=offroad-native' 'Terminal=false' > $(APPS)/offroad-native.desktop
 	@echo "installed in $(PREFIX); the applications menu has Off-Road"
+	@echo "optional, not installed: 'make lighting' (ray-traced track lighting) and 'make lighting-european' (for the European look), about half an hour and 420 MB each"
+
+# The optional ray-traced lighting, made from the player's own game (tools/bake/lighting.py); nothing else runs these.
+# LIGHTING_GAME=<folder> when the game isn't found by itself.
+lighting:
+	$(LIGHTING_PY) tools/bake/lighting.py --look redneck $(if $(LIGHTING_GAME),--game "$(LIGHTING_GAME)")
+lighting-european:
+	$(LIGHTING_PY) tools/bake/lighting.py --look european $(if $(LIGHTING_GAME),--game "$(LIGHTING_GAME)")
+LIGHTING_PY ?= python3
+.PHONY: lighting lighting-european
 
 # Function-level check against the original code in Unicorn (tests/fncheck.c)
 UNICORN ?= $(firstword $(wildcard .venv/lib/python3*/site-packages/unicorn))
@@ -138,7 +152,7 @@ build/offroad_ref: $(RT_OBJ) $(AS_OBJ) $(GEN_OBJ) build/obj/gen_x87_special.o bu
 	$(CC) -o $@ $^ $(UNICORN)/lib/libunicorn.a $(LDFLAGS) -lrt
 
 check: build/fncheck
-	build/fncheck --game $(GAME)
+	build/fncheck --game "$(GAME)"
 
 clean:
 	rm -rf build gen

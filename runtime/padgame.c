@@ -62,7 +62,20 @@ static void pad_block(uint8_t *b, int port)
         strcpy((char *)b + 104 + i * 20, actions[i]);
 }
 
-/* the user folder's p1controll.cfg and p2controll.cfg, once: the game's keyboard entry, then the two
+/* the game's own default keys for a player, as it writes them: the tables 0x460ea0 reads [verified: decompile;
+   the same names as in a p1controll.cfg and p2controll.cfg written on Windows] */
+static void keyboard_block(uint8_t *b, int player)
+{
+    memset(b, 0, DEVICE_SIZE);
+    strcpy((char *)b, "Keyboard");
+    b[103] = 1;
+    uint32_t table = player == 1 ? 0x5978a0 : 0x5978c8;
+    for (uint32_t i = 0; i < 10; i++)
+        snprintf((char *)b + 104 + i * 20, 20, "%s", gstr(R32(table + i * 4)));
+}
+
+/* the user folder's p1controll.cfg and p2controll.cfg, once: the keyboard entry of the game folder's
+   (a copy that never ran on Windows, as Steam installs it, has none: the game's defaults), then the two
    joysticks (pad.c), player 1 on the first and player 2 on the second. The active device's number less one
    is the joystick the game binds to (0x460970). */
 static void write_bindings(void)
@@ -82,8 +95,11 @@ static void write_bindings(void)
             n = fread(d, 1, sizeof d, f);
             fclose(f);
         }
-        if (n < 12 + DEVICE_SIZE || strncasecmp((char *)d + 12, "keyboard", 8))
-            continue;                   /* the game then writes its own, keyboard first */
+        if (n < 12 + DEVICE_SIZE || strncasecmp((char *)d + 12, "keyboard", 8)) {
+            float version = 1.0f;
+            memcpy(d, &version, 4);
+            keyboard_block(d + 12, player);
+        }
         uint32_t count = 3, active = (uint32_t)player;
         memcpy(d + 4, &count, 4);
         memcpy(d + 8, &active, 4);

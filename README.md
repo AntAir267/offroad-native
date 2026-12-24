@@ -29,8 +29,11 @@ and More Options > Lighting), and the original look is always one setting away.
 - Water simulated on the GPU: puddles and the lake have volume and flow, cars push the water aside, and it comes
   back. Reflections, spray and wet ground come from the simulation.
 - Ray-traced lighting for the tracks, car headlights that light the road, and car shadows. **The light maps
-  aren't included**: they're made from the game's track data, and the tools that export it aren't public yet.
-  Without them the game uses its own lighting, and so does the simulated water.
+  aren't included**: they're made from the game's track data. Making them from your own copy is optional (see
+  [Optional: ray-traced lighting](#optional-ray-traced-lighting)). Without them the game uses its own lighting,
+  and so does the simulated water.
+- The European game's look (its signs, paint jobs, scenery, sounds, drivers and teams), if you have the free
+  European DLC from Steam: More Options > Look, from the next start. Off by default.
 - A streamer mode that hides the paint jobs with the Confederate flag.
 
 ## Building
@@ -42,21 +45,36 @@ FFmpeg's development libraries (libavformat, libavcodec, libswscale, libswresamp
 0. Clone with the toolkit: `git clone --recursive`, or `git submodule update --init` in a clone you
    already have. The translator and the Windows stand-in come from
    [AntiStatic](https://github.com/AntAir267/AntiStatic-Recomp-Toolkit), pinned in `third_party/antistatic`.
-1. Install Off-Road: Redneck Racing. The build is made for the ZOOM Platform release (`OffRoad.exe`, 1,798,144 bytes,
-   sha256 `15545ebd43a9b1cad09a7047a52c66005f4b5a52f7d8cdf3c2ce5166dc510a64`). Other releases may need changes in
-   `builds/`.
+1. Install Off-Road: Redneck Racing, from [Steam](https://store.steampowered.com/app/2742010) (on Linux it installs
+   with Proton turned on) or ZOOM Platform. The build uses `OffRoadBump.exe`, which is the same file in both (1,798,144
+   bytes, sha256 `15545ebd43a9b1cad09a7047a52c66005f4b5a52f7d8cdf3c2ce5166dc510a64`). Other releases may need changes
+   in `builds/`. The European version (Steam's free DLC, the `OffRoad` folder inside the game's) is another program: it
+   isn't built, but the port can use its look.
 2. Run `tools/deps.sh`. It builds SDL3 3.4.18 as a static library into `third_party/sdl3` (from the official
    source release, checked against its sha256) and sets up `.venv` with Capstone and Unicorn.
-3. Translate and build, pointing at the folder with `OffRoad.exe`:
+3. Translate and build, pointing at the game's folder. For Steam that is usually:
 
-       make GAME=/path/to/the/game
+       make GAME="$HOME/.local/share/Steam/steamapps/common/Off-Road Redneck Racing"
 
    The first build translates the whole program (a few minutes); later builds only recompile what changed.
-4. Run `build/offroad`, or `make install GAME=/path/to/the/game` to put it in `~/.local/opt/offroad-native` with
-   an applications-menu entry. Its settings and saves live in `~/.local/share/offroad-native`.
+4. Run `build/offroad --window --game "/path/to/the/game"`, or `make install GAME="/path/to/the/game"` to put it in
+   `~/.local/opt/offroad-native` with an applications-menu entry. Its settings and saves live in
+   `~/.local/share/offroad-native`, whose `game` link points at the game's folder (`make install` makes it if there is
+   none).
 
 FSR 2 is built in when its source is in `third_party/FidelityFX-FSR2`, and DLSS when NVIDIA's SDK is given with
 `make DLSS=/path/to/DLSS` (see `third_party/README.md`).
+
+## Optional: ray-traced lighting
+
+Neither set is installed by default. Each is made on your computer from your own copy of the game, takes about half
+an hour on 16 threads and 420 MB, and needs Python 3 with NumPy and Pillow:
+
+    make lighting               # for the game's own look
+    make lighting-european      # for the European look (needs the European DLC)
+
+If the game isn't found by itself, add `LIGHTING_GAME="/path/to/the/game"`. A stopped run carries on where it was. To take the
+lighting away again, delete `lightmaps` or `lightmaps_european` in `~/.local/share/offroad-native`.
 
 ## Checks
 

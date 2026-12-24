@@ -6,10 +6,12 @@ Reads the first icon group (RT_GROUP_ICON) and writes its largest image; needs P
 the icon into a PNG (without it, nothing is written and the menu shows a generic icon).
 """
 import io
+import os
 import struct
 import sys
 
-sys.path.insert(0, __file__.rsplit('/', 1)[0])
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+                                'third_party', 'antistatic', 'translator'))
 from pe import PE
 
 RT_ICON, RT_GROUP_ICON = 3, 14

@@ -22,7 +22,7 @@ static int fog_off;
    values, so a raised one comes back in. All of it must be raised together: the game clips every polygon at z 1 (renderer
    +0x400, 0x53fc20), and the fog runs to the far plane. A first go kept the depth mapping at the game's number to keep the sky
    behind things (the fault was the missing stencil, DESIGN.md) and raised only +0x250: nothing past the game's 260 m ever drew
-   (Ant: "still fogged", then with the fog moved, "low draw distance"). Extreme is 2 times: at 2.5 the game's CPU went over a frame's time in puddles. Only numbers the game's own range can give are raised. */
+   (reported: "still fogged", then with the fog moved, "low draw distance"). Extreme is 2 times: at 2.5 the game's CPU went over a frame's time in puddles. Only numbers the game's own range can give are raised. */
 #define GAME_FAR_MAX 26000.0f
 static float far_scale(void)
 {
@@ -39,7 +39,7 @@ float game_far(float far)
    +0x64 age [verified: 0x53c0b0, 0x417a30, disassembly of 0x53c260]. The tailpipe's is 0x57abcc (0x491070, the car's
    Exhaust objects, 0xff4f4f4f), the wheels' 0x57ad34 (0x4a42e0, a surface's colour) [verified: their code; a first go
    had them the wrong way round and painted the exhaust tan]. 0x57acf4 (0x4bc5e0) stays a sprite. With the option on, a puff of these
-   goes to the volumetric renderer (vk.c, from 1nsane-native) in view space and the sprite is not drawn. That
+   goes to the volumetric renderer (vk.c, from our 1NSANE port) in view space and the sprite is not drawn. That
    renderer reads a Direct3D view and projection, which this game does not use, so it gets a copy of the
    device's state with them made up from the camera (+0x178, +0x188: z = a + b / w; focal length 640). */
 static int dust_on, streamer_on, stick_camera, int_on, int_hz;
@@ -64,7 +64,7 @@ void game_options(void)
 
 /* One tick a frame. The game steps at 60 a second however fast it draws: 0x4db240 reads the time since the last frame
    from the timer at 0x5d2758 (made at 60 in 0x502630), and +0x30 is the whole ticks in it [verified: decompile]. On a faster
-   screen (Ant's: 157 frames a second, last-run.log) most frames have no tick: the camera and world stand still, and
+   screen (measured: 157 frames a second, last-run.log) most frames have no tick: the camera and world stand still, and
    the car and puffs move on the frame after the ones that do, so they shake against the world at 60 Hz [verified: real-time
    dumps at 150 fps, frame-to-frame differences: the world, then the car and puffs a frame later, then nothing].
    So a frame waits here for a whole tick since the last. (The timer's own wait, its second argument, spins on Sleep(0) and
@@ -89,7 +89,7 @@ static int frame_timer_hook(CPU *c)
         return 0;
     static double last;
     double due = last + 1000.0 / 60.0, now = mono_ms();
-    /* a slow frame, always in the log: what Ant's play shows that scripted runs do not */
+    /* a slow frame, always in the log: what real play shows that scripted runs do not */
     if (last > 0 && now - last > 25.0 && frame_count > 600) {
         static int said;
         if (said++ < 400)
@@ -111,7 +111,7 @@ void game_level_loaded(void);
 static int level_load_hook(CPU *c)
 {
     /* a race being set up: the last race's cars and interpolation records are gone (the next race's first update comes before
-       the baked lighting's load, which also clears them: Ant's crash starting a second race, on the Deck) [verified: reproduced,
+       the baked lighting's load, which also clears them: a crash starting a second race, on the Deck) [verified: reproduced,
        the second race's first update, int_snapshot reading a freed car] */
     {
         extern void light_cars_forget(void);
@@ -129,7 +129,7 @@ static int level_load_hook(CPU *c)
 
 /* The terrain's polygon records, 16 bytes each, are in the object itself: +0x54 up to +0x40054, which is the cursor, and
    nothing checks (0x53f680 only adds, 0x54c0c0 resets to +0x54; readers follow pointers stored per polygon [verified:
-   decompile]). 16384 polygons were never reached at 260 m. At Extreme they run over the object's other fields: Ant's crash in
+   decompile]). 16384 polygons were never reached at 260 m. At Extreme they run over the object's other fields: a crash in
    0x540260 on a pointer from a list [verified: last-run.log]. So the cursor starts in a larger block of our own. */
 static int terrain_begin_hook(CPU *c)
 {
@@ -361,7 +361,7 @@ static int race_update_hook(CPU *c)
         return 1;
     }
     /* A race restarting runs its first update from inside this one (0x4d7d00, 0x4d7510), the old cars going meanwhile: nothing remembered of
-       them may be touched again, or written: Ant's crash on Restart [verified: his log's stack, reproduced with in-between frames on]. */
+       them may be touched again, or written: a crash on Restart [verified: the log's stack, reproduced with in-between frames on]. */
     static int depth;
     if (depth) {
         extern void light_cars_forget(void);
@@ -750,7 +750,7 @@ static int puff_draw_hook(CPU *c)
     if ((!exhaust && vt != 0x57ad34u) || !R8(o + 0x50))
         return 0;
     /* water's spray is hundreds of these at once, screen-filling (285 in a puddle against about 20 on dirt; 24 ms a frame on the
-       890M at 1365 x 768, four times that at its native size: Ant's slowdown in water), and is meant as droplets. It stays
+       AMD integrated GPU at 1365 x 768, four times that at its native size: the slowdown in water), and is meant as droplets. It stays
        the game's sprite. Its colour is fixed: 0.9, 0.9, 0.94 [verified: 0x4a42e0, +0x474 == 1] */
     if (!exhaust && (R32(o + 0x48) & 0xffffffu) == 0xe6e6f0u)
         return 0;
@@ -833,9 +833,9 @@ static int puff_draw_hook(CPU *c)
     } else {
         /* A wheel's puff is born whole, at its first size and strength, and removed while it still has some (0x419070: when
            +0x70 falls under +0x78). As a sprite that hardly showed; as a volume, at speed, with the car leaving each one
-           behind in a few frames, lumps came and went about 15 times a second: Ant's smoke flicker [verified: ORR_SMOKE_DEBUG=1
+           behind in a few frames, lumps came and went about 15 times a second: the smoke flicker [verified: ORR_SMOKE_DEBUG=1
            dumps, consecutive frames]. So it grows into its strength in a few ticks (its age from its size: 64 at birth, +0x68 a
-           tick) and is gone by the time the game removes it. A slower ramp, 10 ticks, cost the dirt most of its look (Ant). */
+           tick) and is gone by the time the game removes it. A slower ramp, 10 ticks, cost the dirt most of its look. */
         float rate = RF32(o + 0x68), left = RF32(o + 0x70) - RF32(o + 0x78);
         float in = rate > 0.01f ? (hw - 64.0f) / rate / 4.0f : 1.0f;
         float out = left / 0.12f;
