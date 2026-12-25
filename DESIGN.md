@@ -332,6 +332,14 @@ Still the Redneck game's: its music, and spot sounds the European game doesn't h
 
 ## Checks per change
 - tests/smoke.sh: build and one scripted race; the car's path must be the recorded one.
+- tests/listed_files.sh: the same race and one at each location with only the files the installer copies
+  (tools/release/files.manifest), every file request logged. The files the game writes itself (Configs, Savegame, BestTimes.dat,
+  Siren.txt) are not in the list: a played copy's differ from any fixed hash [verified: 2026-12-24, nothing missing].
+- tests/setup_window.py APPIMAGE: the setup window used with mouse and keys on a hidden display, through Play to the game's menu
+- tests/setup_space.sh APPIMAGE: a setup in an empty home folder: its time and disk space (52 s on 20 threads, 1.1 GB at the
+  most, 405 MB after) [verified: 2026-12-24, the trial package].
+- The download (tools/release, AntTools' packager) is built without FSR 2 and DLSS; its Zig build drives smoke.sh's path exactly
+  [verified: 2026-12-24, all 2257 frames].
 - tools/dev/stores_check.sh: that race on the ZOOM and Steam copies at once, each with a fresh player folder.
 - tools/dev/translator_check.sh: fncheck and lockstep side by side (stores_lockstep.sh: lockstep on both copies). Before
   a toolkit move, an install or a release.

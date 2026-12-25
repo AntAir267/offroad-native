@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Off-Road native's own icon: drawn for this project, nothing from the game -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2f1d"/><stop offset=".55" stop-color="#e8792b"/><stop offset="1" stop-color="#ffd07a"/></linearGradient>
+    <clipPath id="c"><rect x="16" y="16" width="480" height="480" rx="96"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <circle cx="376" cy="150" r="54" fill="#fff0c2"/>
+    <path d="M0 300 L86 206 L140 250 L214 160 L306 262 L372 214 L512 320 V512 H0Z" fill="#8a3d22"/>
+    <path d="M0 512 V372 C90 330 170 410 262 384 S420 300 512 330 V512Z" fill="#4a2716"/>
+    <path d="M0 512 V446 C120 404 220 470 330 440 S470 410 512 420 V512Z" fill="#2b160c"/>
+    <!-- truck, nose up over the rise -->
+    <g transform="rotate(-13 256 330)">
+      <path d="M96 318 V262 H214 L240 200 Q244 192 254 192 H322 Q332 192 338 200 L368 256 L424 266 Q436 269 436 282 V318Z" fill="#f4ede0"/>
+      <path d="M254 208 H292 V256 H236Z M304 208 H322 L348 256 H304Z" fill="#33404a"/>
+      <path d="M96 288 H436 V304 H96Z" fill="#1f7a6b"/>
+      <rect x="86" y="312" width="360" height="18" rx="7" fill="#22262a"/>
+      <path d="M176 262 V214 H214" fill="none" stroke="#22262a" stroke-width="12" stroke-linejoin="round"/>
+      <g id="w"><circle cx="164" cy="350" r="62" fill="#15171a"/><circle cx="164" cy="350" r="62" fill="none" stroke="#15171a" stroke-width="16" stroke-dasharray="20 12.5"/><circle cx="164" cy="350" r="28" fill="#c9cdd0"/><circle cx="164" cy="350" r="10" fill="#15171a"/></g>
+      <use href="#w" x="206"/>
+    </g>
+    <g fill="#2b160c"><circle cx="66" cy="392" r="15"/><circle cx="40" cy="350" r="10"/><circle cx="86" cy="340" r="7"/><circle cx="30" cy="306" r="6"/></g>
+  </g>
+</svg>

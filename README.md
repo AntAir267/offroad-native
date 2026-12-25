@@ -36,6 +36,12 @@ and More Options > Lighting), and the original look is always one setting away.
   European DLC from Steam: More Options > Look, from the next start. Off by default.
 - A streamer mode that hides the paint jobs with the Confederate flag.
 
+## Download
+
+The [releases page](https://github.com/AntAir267/offroad-native/releases) has a Linux AppImage. Make it executable and
+run it: it finds your Steam or ZOOM Platform copy (or asks where it is) and builds the game from it on your computer,
+once, in a few minutes. It is an early alpha; the release notes say what works and what nobody has tried.
+
 ## Building
 
 You need: gcc, make, cmake (for SDL3), Python 3 with `capstone` (5.x), Vulkan headers and loader, zlib, and

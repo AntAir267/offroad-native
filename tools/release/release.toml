@@ -1,0 +1,58 @@
+# Off-Road's release, for the AntTools packager (release/README.md)
+name = "offroad-recompiled"
+title = "Off-Road: Redneck Racing: Recompiled"
+comment = "The 2001 off-road racer, rebuilt from your own copy"
+categories = "Game;"
+wm_class = "offroad-native"
+file_stem = "Off-Road_Redneck_Racing_Recompiled"
+version_file = "tools/release/VERSION"
+icon = "assets/icon.png"
+glibc = "2.31"
+smoke_image = "24.04"
+hook = "tools/release/build.sh"
+public_names = ["offroad-native", "AntiStatic-Recomp-Toolkit"]
+ffmpeg = ["--enable-decoder=bink,binkaudio_dct,binkaudio_rdft,mp3float,mp3,pcm_s16le,adpcm_ima_wav,adpcm_ms", "--enable-demuxer=bink,mp3,wav",
+          "--enable-parser=mpegaudio", "--enable-protocol=file", "--enable-swscale", "--enable-swresample", "--disable-avdevice", "--disable-avfilter"]
+parts = ["python", "capstone", "zig", "sdl3"]
+stubs = ["libz.so.1", "libvulkan.so.1"]
+game_files = "~/.local/share/offroad-native/game"
+game_manifest = "tools/release/files.manifest"
+never = ["*.exe", "*.dll", "*.mng", "*.bik", "gen/*", "*.spv", "*.pyc"]
+user_env = "ORR_USER"
+env_prefix = "ORR_"
+setup = ["--setup-from", "{game}", "--no-launch"]
+built = "bin/offroad"
+setup_minutes = 20
+
+[launcher]
+about = "Off-Road: Redneck Racing, rebuilt for today's computers. It needs your own copy, from Steam or the ZOOM Platform: this builds the game from it, once, on this computer."
+hint = "Show it the folder the game is installed in (the one with OffRoadBump.exe)."
+user = "offroad-native"
+need = ["OffRoadBump.exe", "Levels.mng", "Main.mng"]
+find = ["off-road", "offroad"]
+folder_label = "Choose the installed game's folder"
+manifest = "tools/release/files.manifest"
+steps = [["translating it to C, on this computer (about a minute)", "tools/recomp.py", "{game}", "{bundle}/builds/orr_zoom.py", "{build}/gen"]]
+same = [["FUNCS_SHA256", "{build}/gen/funcs.h"]]
+compile = ["{build}/gen/*.c"]
+cflags = ["-std=gnu11", "-O3", "-w", "-DCPU_FAST_MEM", "-fno-strict-aliasing", "-frounding-math", "-fno-omit-frame-pointer", "-fPIE",
+          "-I", "{bundle}/include", "-I", "{build}/gen"]
+program = "bin/offroad"
+run = ["--window", "--user", "{user}", "--game", "{game}", "--logfile", "{user}/last-run.log"]
+
+[smoke]
+cmd = ["tests/smoke.sh"]
+env = { BIN = "{bin}", SMOKE_BUILD = "0", GAME = "{user}/game" }
+minutes = 25
+[relaunch]
+args = ["--test", "--frames", "120", "--user", "{user}/relaunch"]
+env = { ORR_GPU_OFFSCREEN = "1" }
+minutes = 5
+
+[licences.game]
+copy = [{ from = "LICENSE", as = "LICENSE" }, { from = "CREDITS.md", as = "CREDITS.md" },
+        { from = "third_party/antistatic/LICENSE", as = "AntiStatic-LICENSE.txt" }]
+claims = ["lib/libruntime.a", "lib/LINK", "include/", "builds/", "tools/", "FUNCS_SHA256", "VERSION"]
+[licences.sdl3]
+claims = ["lib/libSDL3.a"]
+also = ["SDL3-LICENSE.txt"]
